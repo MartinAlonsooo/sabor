@@ -65,36 +65,35 @@ def registro_cliente(request):
     return render(request, 'clientes/registro.html', {'form': form})
 
 
+# clientes/views.py
+from sabor.roles import redirect_user_by_role  # AGREGA ESTA IMPORTACIÓN ARRIBA
+
 def login_view(request):
     """
     Vista para el inicio de sesión usando email como username
     """
     if request.user.is_authenticated:
-        return redirect('clientes:dashboard_cliente')
+        # Si ya está logeado, mándalo a su dashboard según rol
+        return redirect(redirect_user_by_role(request.user))
     
     if request.method == 'POST':
         email = request.POST.get('username')
         password = request.POST.get('password')
         remember = request.POST.get('remember', False)
         
-        # Autenticar usando el backend personalizado
         user = authenticate(request, username=email, password=password)
         
         if user is not None:
             login(request, user)
-            
+
+            # Si no marcó "recordar", la sesión expira al cerrar el navegador
             if not remember:
                 request.session.set_expiry(0)
-            else:
-                request.session.set_expiry(1209600)
-            
-            messages.success(request, f'¡Bienvenido de nuevo!')
-            next_url = request.GET.get('next', 'clientes:dashboard_cliente')
-            return redirect(next_url)
-        else:
-            messages.error(request, 'Email o contraseña incorrectos.')
-    
-    return render(request, 'clientes/login.html')
+
+            # 🔥 AQUÍ USAMOS EL SISTEMA DE ROLES
+            return redirect(redirect_user_by_role(user))
+        
+        # resto de tu lógica de error...
 
 def logout_view(request):
     """Vista para cerrar sesión"""

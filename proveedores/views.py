@@ -1,62 +1,59 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import authenticate, login, logout 
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.hashers import check_password
-from django.core.exceptions import ObjectDoesNotExist 
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
 from django.db.models import Q
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.utils.crypto import get_random_string
-from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
-import logging
-logger = logging.getLogger(__name__)
-
-# Importamos los modelos de esta aplicación y de otras apps
-from .models import Proveedor, TipoProveedor, ProveedorRegistro
-# Asumimos que la Categoría y Plato vienen de 'restaurante'
-from restaurante.models import Plato 
-# Asumimos que los Forms necesarios existen en proveedores/forms.py
-from .forms import ProveedorForm, OfertaPlatoFormset, ProveedorRegistroForm
 from django.db import transaction
+import logging
 
+from sabor.roles import role_required  # ✅ sistema de roles
+
+from .models import Proveedor, TipoProveedor, ProveedorRegistro
+from restaurante.models import Plato
+from .forms import ProveedorForm, OfertaPlatoFormset, ProveedorRegistroForm
+
+logger = logging.getLogger(__name__)
 
 
 # ----------------------------------------------------------------------
-# VISTAS DE GESTIÓN ADMINISTRATIVA (ADMINISTRADOR) - CUBRE F.1
+# 1. VISTAS DE GESTIÓN ADMINISTRATIVA (ROL: ADMINISTRADOR) - F.1
 # ----------------------------------------------------------------------
 
 @login_required
-# @role_required('administrador') # Asumimos validación de roles de Admin
+@role_required('administrador')
 def lista_proveedores(request):
     """
     Lista todos los proveedores registrados en el sistema.
-    Permite al administrador consultar y filtrar (F.1).
+    Solo para administrador. Permite filtrar por nombre, RUT o email (F.1).
     """
     proveedores = Proveedor.objects.all().order_by('nombre_empresa')
     busqueda = request.GET.get('busqueda')
 
     if busqueda:
-        # Filtra por nombre, RUT o email del proveedor
         proveedores = proveedores.filter(
-            Q(nombre_empresa__icontains=busqueda) | 
+            Q(nombre_empresa__icontains=busqueda) |
             Q(rut_empresa__icontains=busqueda) |
             Q(email_contacto__icontains=busqueda)
         )
-        
+
     context = {
         'proveedores': proveedores,
+        'page_title': 'Proveedores registrados',
+        'menu_activo': 'lista_proveedores',
     }
     return render(request, 'proveedores/lista_proveedores.html', context)
 
 
 @login_required
-# @role_required('administrador') 
+@role_required('administrador')
 def crear_editar_proveedor(request, proveedor_id=None):
     """
-    Permite al administrador crear un nuevo proveedor o editar uno existente (F.1).
+    Admin crea un nuevo proveedor o edita uno existente (F.1).
     """
     if proveedor_id:
         proveedor = get_object_or_404(Proveedor, id=proveedor_id)
@@ -76,7 +73,7 @@ def crear_editar_proveedor(request, proveedor_id=None):
             messages.error(request, "Error en el formulario. Por favor, revisa los datos.")
     else:
         form = ProveedorForm(instance=proveedor)
-        
+
     context = {
         'form': form,
         'es_edicion': es_edicion,
@@ -85,28 +82,63 @@ def crear_editar_proveedor(request, proveedor_id=None):
     return render(request, 'proveedores/crear_editar_proveedor.html', context)
 
 
+@login_required
+@role_required('administrador')
+def agregar_proveedor_view(request):
+    """
+    Vista simple (placeholder) si quieres un flujo visual de 'Agregar proveedor'
+    distinto al crear_editar_proveedor.
+    """
+    return render(request, 'proveedores/agregar_proveedor.html')
+
+
 # ----------------------------------------------------------------------
-# VISTAS DE INTERFAZ DEL PROVEEDOR - CUBRE F.3 (INFORMAR DISPONIBILIDAD)
+# 2. VISTAS DEL PROVEEDOR (ROL: PROVEEDOR) - F.3
 # ----------------------------------------------------------------------
 
-@login_required
-# @role_required('proveedor') # Asumimos validación de rol de Proveedor
+@login_required(login_url='proveedores:login_proveedor')
+@role_required('proveedor')
+def proveedor_dashboard(request):
+    """
+    Dashboard principal para el proveedor.
+    Verifica que tenga un perfil activo.
+    """
+    try:
+        proveedor = request.user.proveedor_perfil
+
+        if not proveedor.activo:
+            messages.error(request, "Tu perfil de proveedor está inactivo. Contacta a administración.")
+            logout(request)
+            return redirect('proveedores:login_proveedor')
+
+        context = {
+            'proveedor': proveedor,
+            'nombre_empresa': proveedor.nombre_empresa,
+            'page_title': 'Dashboard del Proveedor',
+            'menu_activo': 'dashboard',
+        }
+        return render(request, 'proveedores/dashboard.html', context)
+
+    except Proveedor.DoesNotExist:
+        messages.error(request, "Acceso no autorizado. No tienes un perfil de proveedor registrado.")
+        logout(request)
+        return redirect('proveedores:login_proveedor')
+
+
+@login_required(login_url='proveedores:login_proveedor')
+@role_required('proveedor')
 def panel_oferta_proveedor(request):
     """
-    Permite al proveedor gestionar la oferta de sus platos, 
-    actualizando precio, stock y disponibilidad (F.3).
+    Permite al proveedor gestionar la oferta de sus platos:
+    precio, stock y disponibilidad (F.3).
     """
-    # 1. Obtener la instancia del proveedor asociado al usuario logueado
     try:
         proveedor = request.user.proveedor_perfil
     except Proveedor.DoesNotExist:
         messages.error(request, "No tienes un perfil de proveedor asociado.")
-        return redirect('clientes:login_cliente') # Redirigir a inicio o error
+        return redirect('proveedores:login_proveedor')
 
-    # 2. Obtener todos los platos vinculados a este proveedor
     platos = Plato.objects.filter(proveedor=proveedor)
-    
-    # El Formset maneja la edición de los campos del modelo Plato para múltiples instancias
     OfertaFormset = OfertaPlatoFormset(request.POST or None, queryset=platos)
 
     if request.method == 'POST':
@@ -116,45 +148,26 @@ def panel_oferta_proveedor(request):
             return redirect('proveedores:panel_oferta_proveedor')
         else:
             messages.error(request, "Error al actualizar la oferta. Revisa los datos ingresados.")
-            
+
     context = {
         'proveedor': proveedor,
         'formset': OfertaFormset,
+        'page_title': 'Gestión de oferta',
+        'menu_activo': 'oferta',
     }
     return render(request, 'proveedores/panel_oferta.html', context)
 
-# ----------------------------------------------------------------------
-# NOTA: FALTA el views.py para la aplicación 'repartidores'.
-# ----------------------------------------------------------------------
 
-
-@login_required
-def agregar_proveedor_view(request):
-    return render(request, 'proveedores/agregar_proveedor.html')
-
-
-@login_required
+@login_required(login_url='proveedores:login_proveedor')
+@role_required('proveedor')
 def editar_proveedor_view_simple(request, pk):
     """
-    Vista que permite al usuario autenticado editar su propio perfil de proveedor.
-    Maneja la excepción si el perfil OneToOne no existe.
+    El proveedor edita su propio perfil.
     """
-    try:
-        # Intenta acceder al perfil del proveedor a través del usuario.
-        # Asumo que el related_name es 'proveedor_perfil'
-        proveedor = get_object_or_404(Proveedor, pk=pk)
-        
-    # Captura ObjectDoesNotExist, que cubre tanto la base como RelatedObjectDoesNotExist
-    except ObjectDoesNotExist:
-        messages.error(request, 'No tienes un perfil de proveedor asociado. Por favor, crea uno primero.')
-        # Redirige a una página donde el usuario pueda crear el perfil
-        return redirect('proveedores:crear_perfil') 
-    
-    
+    proveedor = get_object_or_404(Proveedor, pk=pk, user=request.user)
+
     if request.method == 'POST':
-        # Instancia del formulario con los datos POST y la instancia existente del proveedor
         form = ProveedorForm(request.POST, instance=proveedor)
-        
         if form.is_valid():
             form.save()
             messages.success(request, '¡Datos del proveedor actualizados exitosamente!')
@@ -162,106 +175,106 @@ def editar_proveedor_view_simple(request, pk):
         else:
             messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
-        # Crea la instancia del formulario precargado con los datos del proveedor
         form = ProveedorForm(instance=proveedor)
-    
+
     context = {
         'form': form,
         'proveedor': proveedor,
+        'page_title': 'Editar perfil de proveedor',
+        'menu_activo': 'perfil',
     }
-    
     return render(request, 'proveedores/editar_proveedor.html', context)
 
-@login_required
-def ofertas_proveedor_view(request):
-    return render(request, 'proveedores/ofertas_proveedor.html')
 
-logger = logging.getLogger(__name__)
-@require_http_methods(["GET", "POST"])
+@login_required(login_url='proveedores:login_proveedor')
+@role_required('proveedor')
+def ofertas_proveedor_view(request):
+    """
+    Vista para mostrar las ofertas actuales del proveedor (opcional).
+    """
+    proveedor = request.user.proveedor_perfil
+    platos = Plato.objects.filter(proveedor=proveedor, disponible=True)
+
+    context = {
+        'proveedor': proveedor,
+        'platos': platos,
+        'page_title': 'Mis ofertas',
+        'menu_activo': 'ofertas',
+    }
+    return render(request, 'proveedores/ofertas_proveedor.html', context)
+
+
+# ----------------------------------------------------------------------
+# 3. AUTENTICACIÓN DEL PROVEEDOR (LOGIN / LOGOUT)
+# ----------------------------------------------------------------------
 
 @require_http_methods(["GET", "POST"])
 def proveedor_login(request):
     """
     Maneja la lógica de inicio de sesión para proveedores.
+    Autentica por RUT de empresa + contraseña.
     """
     template_name = 'proveedores/login.html'
     rut_empresa = ''
     email_contacto = ''
 
     if request.method == 'POST':
-        # 1. Obtener y limpiar datos
         rut_empresa = request.POST.get('rut_empresa', '').strip()
         password = request.POST.get('password', '').strip()
         email_contacto = request.POST.get('email_contacto', '').strip().lower()
 
-        # 2. Validar que los campos críticos no estén vacíos
         if not rut_empresa or not password:
             messages.error(request, "El RUT y la contraseña son obligatorios.")
             return render(request, template_name, {
                 'rut_empresa': rut_empresa,
-                'email_contacto': email_contacto
+                'email_contacto': email_contacto,
             })
 
         try:
-            # 3. Buscar el registro de proveedor (sigue siendo necesario para validar el RUT)
-            # proveedor_registro = ProveedorRegistro.objects.get(rut_empresa=rut_empresa)
-            # NOTA: Esta línea ya no es estrictamente necesaria si Proveedor tiene rut_empresa,
-            # pero la mantenemos para usarla en el caso de que la búsqueda falle.
-            
-            # 💥 CORRECCIÓN CRÍTICA: Buscar Proveedor por el campo 'rut_empresa' directamente.
-            # Esto evita el error FieldError: 'Cannot resolve keyword 'registro''
             proveedor = Proveedor.objects.get(rut_empresa=rut_empresa)
-            
-            # 4. Verificar contraseña
+
             if proveedor.user is None:
-                logger.error(f"⚠️ El proveedor con RUT {rut_empresa} no tiene un usuario asociado.")
+                logger.error(f"El proveedor con RUT {rut_empresa} no tiene un usuario asociado.")
                 messages.error(request, "Error de configuración de usuario. Contacta a soporte.")
                 raise Exception("Usuario no asociado al proveedor.")
 
-            logger.info(f"🔐 Verificando contraseña para usuario: {proveedor.user.username}")
-            
+            logger.info(f"Verificando contraseña para usuario: {proveedor.user.username}")
+
             if check_password(password, proveedor.user.password):
-                
-                # Solución al ValueError de múltiples backends
-                login(request, proveedor.user, backend='django.contrib.auth.backends.ModelBackend') 
-                
-                logger.info(f"✅ Login exitoso para proveedor: {proveedor.nombre_empresa} ({proveedor.user.username})")
+                # Forzamos backend explícito
+                login(request, proveedor.user, backend='django.contrib.auth.backends.ModelBackend')
+
+                logger.info(f"Login exitoso para proveedor: {proveedor.nombre_empresa} ({proveedor.user.username})")
                 messages.success(request, f"¡Bienvenido, {proveedor.nombre_empresa}!")
-                
-                # 5. Lógica de Redirección
+
                 target_url = reverse('proveedores:dashboard_proveedor')
                 next_param = request.POST.get('next') or request.GET.get('next')
-                
+
                 if next_param:
                     return redirect(next_param)
                 else:
-                    return redirect(target_url) 
-
+                    return redirect(target_url)
             else:
-                logger.warning(f"❌ Contraseña incorrecta para: {proveedor.user.username}")
+                logger.warning(f"Contraseña incorrecta para: {proveedor.user.username}")
                 messages.error(request, "Contraseña o RUT incorrectos.")
-            
-        # Cambiamos ProveedorRegistro.DoesNotExist a Proveedor.DoesNotExist, ya que estamos 
-        # consultando directamente Proveedor.
+
         except Proveedor.DoesNotExist:
-            logger.warning(f"❌ Intento de login con RUT no registrado: {rut_empresa}")
+            logger.warning(f"Intento de login con RUT no registrado: {rut_empresa}")
             messages.error(request, "Usuario (RUT) no encontrado. Por favor, verifica tus datos o regístrate.")
-        
         except Exception as e:
-            # Captura cualquier otro error inesperado (incluyendo si Proveedor.user es None)
-            logger.error(f"❌ ERROR INESPERADO GENERAL EN LOGIN de Proveedor: {e}", exc_info=True)
+            logger.error(f"ERROR INESPERADO en login de Proveedor: {e}", exc_info=True)
             messages.error(request, "Ocurrió un error inesperado en el servidor. Por favor, intenta de nuevo.")
-        
-        # Fallback si el login falla por cualquier motivo
+
         return render(request, template_name, {
             'rut_empresa': rut_empresa,
-            'email_contacto': email_contacto
+            'email_contacto': email_contacto,
         })
-    
-    # 6. Manejo de Solicitud GET
+
+    # GET
     return render(request, template_name, {
-        'page_title': 'Acceso Proveedores'
+        'page_title': 'Acceso Proveedores',
     })
+
 
 @login_required(login_url='proveedores:login_proveedor')
 def proveedor_logout(request):
@@ -273,119 +286,71 @@ def proveedor_logout(request):
     return redirect('proveedores:login_proveedor')
 
 
-
-@login_required(login_url='proveedores:login_proveedor')
-def proveedor_dashboard(request):
-    """
-    Dashboard principal para el proveedor.
-    Verifica que tenga un perfil de Proveedor activo.
-    """
-    try:
-        proveedor = request.user.proveedor_perfil
-        
-        if not proveedor.activo:
-            messages.error(request, "Tu perfil de proveedor está inactivo. Contacta a administración.")
-            logout(request)
-            return redirect('proveedores:login_proveedor')
-        
-        context = {
-            'proveedor': proveedor,
-            'nombre_empresa': proveedor.nombre_empresa,
-            'page_title': 'Dashboard del Proveedor',
-            'menu_activo': 'dashboard'
-        }
-        return render(request, 'proveedores/dashboard.html', context)
-        
-    except Proveedor.DoesNotExist:
-        messages.error(request, "Acceso no autorizado. No tienes un perfil de proveedor registrado.")
-        logout(request)
-        return redirect('proveedores:login_proveedor')
-
-# --- Vistas de Gestión ---
-
-@login_required(login_url='proveedores:login_proveedor')
-def lista_proveedores(request):
-    """
-    Vista para mostrar la lista de todos los proveedores activos (solo accesible por staff o por el propio proveedor si es necesario).
-    """
-    # Esta vista generalmente sería para staff o para un rol de administración.
-    # Por ahora, solo requiere login, la restricción de rol debe ir en los decoradores o en el template.
-    proveedores = Proveedor.objects.filter(activo=True).select_related('user', 'tipo').order_by('nombre_empresa')
-    
-    context = {
-        'proveedores': proveedores,
-        'page_title': 'Lista de Proveedores Registrados',
-        'menu_activo': 'lista_proveedores'
-    }
-    return render(request, 'proveedores/lista_proveedores.html', context)
-
-
 # ----------------------------------------------------------------------
+# 4. REGISTRO DE NUEVOS PROVEEDORES Y LÓGICA DE APROBACIÓN
+# ----------------------------------------------------------------------
+
 def registro_proveedor(request):
     """
     Vista para que una empresa solicite ser un nuevo proveedor.
+    Crea un registro pendiente de aprobación por parte de un admin.
     """
     if request.method == 'POST':
-        form = ProveedorRegistroForm(request.POST, request.FILES)  # ¡IMPORTANTE: request.FILES!
-        
+        form = ProveedorRegistroForm(request.POST, request.FILES)
+
         if form.is_valid():
             try:
-                form.save() 
-                messages.success(request, 'Su solicitud ha sido enviada con éxito. Será revisada por un administrador.')
-                return redirect('proveedores:registro_proveedor')  # Redirige a la misma página para ver el mensaje
+                form.save()
+                messages.success(
+                    request,
+                    'Su solicitud ha sido enviada con éxito. Será revisada por un administrador.'
+                )
+                return redirect('proveedores:registro_proveedor')
             except Exception as e:
                 logger.error(f"Error al guardar solicitud de proveedor: {e}")
-                messages.error(request, 'Ocurrió un error inesperado al procesar su solicitud. Por favor, inténtelo de nuevo.')
+                messages.error(
+                    request,
+                    'Ocurrió un error inesperado al procesar su solicitud. Por favor, inténtelo de nuevo.'
+                )
         else:
-            # Los errores se mostrarán automáticamente en el template
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
         form = ProveedorRegistroForm()
-        
+
     context = {
         'form': form,
-        'tipos_proveedor': TipoProveedor.objects.all(),  # ¡ESTO ES CRÍTICO!
+        'tipos_proveedor': TipoProveedor.objects.all(),
         'page_title': 'Solicitud para ser Proveedor',
-        'menu_activo': 'registro_proveedor'
+        'menu_activo': 'registro_proveedor',
     }
     return render(request, 'proveedores/registro_solicitud.html', context)
 
 
-# --- LÓGICA DE NEGOCIO (Usada por el Admin para APROBAR) ---
-# Esta función manejaría el proceso de transferencia y corrección de los datos.
-
 @transaction.atomic
 def transferir_a_proveedor(registro_id, tipo_proveedor_id, crear_usuario=False):
     """
-    Función que maneja la lógica de negocio para aprobar una solicitud, 
-    crear el Proveedor definitivo y marcar la solicitud como aprobada. 
-    Se ejecuta típicamente como una Acción de Admin (admin action).
-    
-    NOTA: Las validaciones de unicidad deben estar aquí también para ser robustas.
+    Lógica de negocio (usada desde el Admin, ej. como acción en el admin site) para:
+    - Aprobar la solicitud de ProveedorRegistro.
+    - Crear el Proveedor definitivo.
+    - (Opcional) Crear el User asociado.
     """
     try:
-        # 1. Obtener los objetos necesarios
         registro = ProveedorRegistro.objects.get(id=registro_id, aprobado=False)
         tipo_proveedor = TipoProveedor.objects.get(id=tipo_proveedor_id)
-        
-        # 2. Re-verificación de Integridad Crítica (por si hay concurrencia)
-        if Proveedor.objects.filter(rut_empresa=registro.rut_empresa).exists():
-            raise Exception("RUT ya existe en Proveedores Activos. No se puede transferir.")
 
-        # 3. Crear usuario (opcional)
+        # Validación extra de unicidad por RUT
+        if Proveedor.objects.filter(rut_empresa=registro.rut_empresa).exists():
+            raise Exception("RUT ya existe en Proveedores activos. No se puede transferir.")
+
         user_instance = None
         if crear_usuario:
-            # Generar un nombre de usuario seguro y aleatorio
             username = f"prov_{registro.rut_empresa}_{get_random_string(6)}"
-            
-            # Crear el usuario de Django, la contraseña es random y debe enviarse por email
             user_instance = User.objects.create_user(
                 username=username,
                 email=registro.email_contacto,
-                password=get_random_string(16)
+                password=get_random_string(16),
             )
-        
-        # 4. Crear el Proveedor definitivo (usando datos del registro)
+
         proveedor_nuevo = Proveedor.objects.create(
             user=user_instance,
             nombre_empresa=registro.nombre_empresa,
@@ -394,16 +359,15 @@ def transferir_a_proveedor(registro_id, tipo_proveedor_id, crear_usuario=False):
             email_contacto=registro.email_contacto,
             telefono=registro.telefono,
             direccion=registro.direccion,
-            tipo=tipo_proveedor, # Asignación de FK obligatoria
-            activo=True 
+            tipo=tipo_proveedor,
+            activo=True,
         )
-        
-        # 5. Marcar la solicitud como aprobada
+
         registro.aprobado = True
         registro.save()
-        
+
         return proveedor_nuevo
-        
+
     except ProveedorRegistro.DoesNotExist:
         logger.warning(f"Intento de transferir un registro inexistente o ya aprobado: {registro_id}")
         return None
@@ -412,5 +376,4 @@ def transferir_a_proveedor(registro_id, tipo_proveedor_id, crear_usuario=False):
         raise
     except Exception as e:
         logger.error(f"Fallo grave en la transferencia de proveedor (ID {registro_id}): {e}")
-        # La transacción atómica asegura que si falla aquí, todo se revierte
         raise
