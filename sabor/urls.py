@@ -34,6 +34,7 @@ urlpatterns = [
     path('pedidos/', include('pedidos.urls')),
     path('proveedores/', include('proveedores.urls')),
     path('repartidores/', include('repartidores.urls')),
+    path('panel-admin/', include('panel_admin.urls')),
     path('restaurante/', include(('restaurante.urls', 'restaurante'), namespace='restaurante')),
 ]
 

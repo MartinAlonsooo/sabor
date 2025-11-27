@@ -42,58 +42,82 @@ def home_view(request):
 # AUTENTICACIÓN
 # ----------------------------------------------------------------------
 
+from django.contrib.auth import login
+from django.contrib import messages
+from django.shortcuts import render, redirect
+from .forms import RegistroClienteForm   # tu form
+from django.contrib.auth.models import User
+
 def registro_cliente(request):
+    template_name = 'clientes/registro.html'
+
     if request.method == 'POST':
         form = RegistroClienteForm(request.POST)
+
         if form.is_valid():
-            try:
-                cliente = form.save()
-                # Autenticar automáticamente después del registro
-                login(request, cliente.user)
-                messages.success(request, '¡Cuenta creada exitosamente! Bienvenido a Sabores.')
-                return redirect('dashboard_cliente')  # O la URL que prefieras
-            except Exception as e:
-                messages.error(request, f'Error al crear la cuenta: {str(e)}')
+            # 1) Guardamos el perfil de cliente
+            cliente = form.save()   # ModelForm sobre Cliente
+
+            # 2) Obtenemos el usuario asociado
+            #    AJUSTA "user" al nombre real del campo OneToOne en tu modelo Cliente
+            usuario = cliente.user  
+
+            # 3) Hacemos login con el User de Django, no con Cliente
+            login(
+                request,
+                usuario,
+                backend='django.contrib.auth.backends.ModelBackend'
+            )
+
+            messages.success(request, "Cuenta creada correctamente. ¡Bienvenido!")
+            return redirect('clientes:dashboard_cliente')
         else:
-            # Mostrar errores del formulario
-            for field, errors in form.errors.items():
-                for error in errors:
-                    messages.error(request, f'{field}: {error}')
+            messages.error(request, "Error al crear la cuenta. Revisa los datos ingresados.")
     else:
         form = RegistroClienteForm()
-    
-    return render(request, 'clientes/registro.html', {'form': form})
 
+    return render(request, template_name, {'form': form})
 
 # clientes/views.py
-from sabor.roles import redirect_user_by_role  # AGREGA ESTA IMPORTACIÓN ARRIBA
+# usuarios/views.py o clientes/views.py
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login
+from django.contrib import messages
+from django.urls import reverse
+
+from sabor.roles import get_user_role
+from .forms import LoginClienteForm  # o tu AuthenticationForm personalizado
+
 
 def login_view(request):
-    """
-    Vista para el inicio de sesión usando email como username
-    """
-    if request.user.is_authenticated:
-        # Si ya está logeado, mándalo a su dashboard según rol
-        return redirect(redirect_user_by_role(request.user))
-    
-    if request.method == 'POST':
-        email = request.POST.get('username')
-        password = request.POST.get('password')
-        remember = request.POST.get('remember', False)
-        
-        user = authenticate(request, username=email, password=password)
-        
-        if user is not None:
+    if request.method == "POST":
+        form = LoginClienteForm(request, data=request.POST)
+
+        if form.is_valid():
+            user = form.get_user()
             login(request, user)
 
-            # Si no marcó "recordar", la sesión expira al cerrar el navegador
-            if not remember:
-                request.session.set_expiry(0)
+            role = get_user_role(user)
 
-            # 🔥 AQUÍ USAMOS EL SISTEMA DE ROLES
-            return redirect(redirect_user_by_role(user))
-        
-        # resto de tu lógica de error...
+            # Redirección según rol
+            if role == "cliente":
+                return redirect("clientes:dashboard_cliente")  # ajústalo a tu URL real
+            elif role == "proveedor":
+                return redirect("proveedores:dashboard_proveedor")
+            elif role == "repartidor":
+                return redirect("repartidores:panel_repartidor")
+            elif role == "admin":
+                return redirect("panel_admin:dashboard")  # o admin:index
+            else:
+                messages.error(request, "Tu usuario no tiene un rol asignado.")
+                return redirect("clientes:login_cliente")
+        else:
+            messages.error(request, "Credenciales inválidas. Revisa tus datos.")
+    else:
+        form = LoginClienteForm(request)
+
+    return render(request, "clientes/login.html", {"form": form})
+
 
 def logout_view(request):
     """Vista para cerrar sesión"""

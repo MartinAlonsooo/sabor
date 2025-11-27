@@ -265,7 +265,7 @@
         {% endif %}
 
         <!-- Formulario de Login -->
-        <form method="post" novalidate>
+        <form method="post" action="{% url 'clientes:login_cliente' %}" novalidate>
             {% csrf_token %}
 
             <!-- Email -->
@@ -317,6 +317,9 @@
                     >
                     <label for="remember">Recordarme</label>
                 </div>
+
+                {# Solo si tienes esta URL configurada #}
+                {# Comenta la línea si aún no implementas password_reset #}
                 <a href="{% url 'clientes:password_reset' %}" class="forgot-link">
                     ¿Olvidaste tu contraseña?
                 </a>

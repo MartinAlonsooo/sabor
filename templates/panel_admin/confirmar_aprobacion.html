@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Aprobar solicitud{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1 class="mb-3">Aprobar solicitud de proveedor</h1>
+
+  <div class="alert alert-info">
+    ¿Seguro que quieres aprobar la solicitud de
+    <strong>{{ registro.nombre_empresa }}</strong> ({{ registro.rut_empresa }})?
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <a href="{% url 'panel_admin:lista_solicitudes_proveedor' %}" class="btn btn-secondary">
+      Cancelar
+    </a>
+    <button type="submit" class="btn btn-success">
+      Sí, aprobar y crear proveedor
+    </button>
+  </form>
+</div>
+{% endblock %}

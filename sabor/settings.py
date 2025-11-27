@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'proveedores',
     'repartidores',
     'restaurante',
+    'panel_admin',
 ]
 
 MIDDLEWARE = [

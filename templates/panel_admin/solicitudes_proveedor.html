@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitudes de Proveedores{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1 class="mb-3">Solicitudes de Proveedores</h1>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <h3 class="mt-4">Pendientes de aprobación</h3>
+  {% if pendientes %}
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>RUT</th>
+          <th>Contacto</th>
+          <th>Rubro</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in pendientes %}
+        <tr>
+          <td>{{ reg.nombre_empresa }}</td>
+          <td>{{ reg.rut_empresa }}</td>
+          <td>{{ reg.contacto_principal }} ({{ reg.email_contacto }})</td>
+          <td>{{ reg.tipo }}</td>
+          <td>
+            <form method="post" action="{% url 'panel_admin:aprobar_solicitud_proveedor' reg.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success btn-sm">
+                Aprobar y crear proveedor
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted">No hay solicitudes pendientes.</p>
+  {% endif %}
+
+  <h3 class="mt-5">Aprobadas</h3>
+  {% if aprobadas %}
+    <ul class="list-group">
+      {% for reg in aprobadas|slice:":10" %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ reg.nombre_empresa }} — {{ reg.rut_empresa }} ({{ reg.tipo }})</span>
+          <span class="badge bg-success">Aprobada</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">Todavía no hay solicitudes aprobadas.</p>
+  {% endif %}
+</div>
+{% endblock %}

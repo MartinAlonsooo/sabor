@@ -1,7 +1,8 @@
+# repartidores/views.py
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Q
 
 from sabor.roles import role_required
 from .models import Repartidor
@@ -23,9 +24,10 @@ def panel_repartidor(request):
     try:
         repartidor = request.user.repartidor_perfil
     except Repartidor.DoesNotExist:
-        messages.error(request, "Perfil de repartidor no encontrado.")
+        messages.error(request, "Perfil de repartidor no encontrado. Contacta al administrador.")
         return redirect('clientes:login_cliente')
 
+    # Pedidos asignados a este repartidor que aún no se han entregado
     pedidos_pendientes = Pedido.objects.filter(
         repartidor=repartidor,
         estado__in=['en_preparacion', 'en_ruta']
@@ -35,6 +37,8 @@ def panel_repartidor(request):
         'repartidor': repartidor,
         'estado_form': EstadoOperativoForm(instance=repartidor),
         'pedidos_pendientes': pedidos_pendientes,
+        'page_title': 'Panel del Repartidor',
+        'menu_activo': 'panel',
     }
     return render(request, 'repartidores/panel_repartidor.html', context)
 
@@ -44,6 +48,7 @@ def panel_repartidor(request):
 def actualizar_estado_operativo(request):
     """
     Permite al repartidor cambiar su estado (disponible, en descanso, etc.).
+    Solo acepta POST.
     """
     repartidor = get_object_or_404(Repartidor, user=request.user)
 
@@ -56,7 +61,9 @@ def actualizar_estado_operativo(request):
                 f"Tu estado ha sido actualizado a: {repartidor.get_estado_operativo_display()}."
             )
         else:
-            messages.error(request, "Error al actualizar el estado.")
+            messages.error(request, "Error al actualizar el estado. Revisa los datos enviados.")
+    else:
+        messages.error(request, "Método no permitido para actualizar el estado.")
 
     return redirect('repartidores:panel_repartidor')
 
@@ -71,6 +78,8 @@ def detalle_pedido_repartidor(request, pedido_id):
     """
     Muestra el detalle del pedido, la ruta de entrega y 
     el formulario para marcar la entrega.
+    Solo permite ver pedidos que pertenecen al repartidor logueado
+    y que aún están en preparación o en ruta.
     """
     pedido = get_object_or_404(
         Pedido,
@@ -86,6 +95,8 @@ def detalle_pedido_repartidor(request, pedido_id):
         'pedido': pedido,
         'direccion_destino': direccion_destino,
         'entrega_form': entrega_form,
+        'page_title': f'Detalle del pedido #{pedido.id}',
+        'menu_activo': 'pedidos',
     }
     return render(request, 'repartidores/detalle_pedido.html', context)
 
@@ -106,15 +117,17 @@ def confirmar_entrega_pago(request, pedido_id):
     if request.method == 'POST':
         form = PedidoEntregaForm(request.POST, instance=pedido)
         if form.is_valid():
-            # Cambiar estado del pedido
+            # Actualizar campos desde el form (ej: método_pago, monto_recibido, etc.)
+            pedido = form.save(commit=False)
+            # Cambiar estado del pedido a entregado
             pedido.estado = 'entregado'
-            # Si tu form tiene campos de pago, puedes procesarlos aquí.
             pedido.save()
 
-            # Podrías actualizar el estado del repartidor si no tiene más pedidos
-            # if not Pedido.objects.filter(repartidor=pedido.repartidor, estado__in=['en_preparacion','en_ruta']).exists():
-            #     pedido.repartidor.estado_operativo = 'disponible'
-            #     pedido.repartidor.save()
+            # (Opcional) Ver si quedan pedidos activos y actualizar estado del repartidor
+            # repartidor = pedido.repartidor
+            # if not Pedido.objects.filter(repartidor=repartidor, estado__in=['en_preparacion','en_ruta']).exists():
+            #     repartidor.estado_operativo = 'disponible'
+            #     repartidor.save()
 
             messages.success(
                 request,
@@ -125,6 +138,7 @@ def confirmar_entrega_pago(request, pedido_id):
             messages.error(request, "Error al confirmar la entrega. Revisa el formulario.")
             return redirect('repartidores:detalle_pedido_repartidor', pedido_id=pedido.id)
 
+    messages.error(request, "Método no permitido para confirmar la entrega.")
     return redirect('repartidores:panel_repartidor')
 
 
@@ -146,7 +160,10 @@ def historial_entregas(request):
     ).order_by('-fecha_entrega_programada')
 
     context = {
+        'repartidor': repartidor,
         'historial': pedidos_completados,
+        'page_title': 'Historial de entregas',
+        'menu_activo': 'historial',
     }
     return render(request, 'repartidores/historial_entregas.html', context)
 
@@ -160,8 +177,13 @@ def historial_entregas(request):
 def rutas_diarias_view(request):
     """
     Vista para mostrar rutas diarias del repartidor.
+    (Puedes después inyectar datos de pedidos agrupados por día).
     """
-    return render(request, 'repartidores/rutas_diarias.html')
+    context = {
+        'page_title': 'Rutas diarias',
+        'menu_activo': 'rutas',
+    }
+    return render(request, 'repartidores/rutas_diarias.html', context)
 
 
 @login_required
@@ -170,7 +192,11 @@ def rutas_semanales_view(request):
     """
     Vista para mostrar rutas semanales del repartidor.
     """
-    return render(request, 'repartidores/rutas_semanales.html')
+    context = {
+        'page_title': 'Rutas semanales',
+        'menu_activo': 'rutas',
+    }
+    return render(request, 'repartidores/rutas_semanales.html', context)
 
 
 @login_required
@@ -178,5 +204,10 @@ def rutas_semanales_view(request):
 def mapa_entregas_view(request):
     """
     Vista para mostrar un mapa de entregas del repartidor.
+    Aquí más adelante puedes integrar un mapa (Leaflet, Google Maps, etc.).
     """
-    return render(request, 'repartidores/mapa_entregas.html')
+    context = {
+        'page_title': 'Mapa de entregas',
+        'menu_activo': 'mapa',
+    }
+    return render(request, 'repartidores/mapa_entregas.html', context)
