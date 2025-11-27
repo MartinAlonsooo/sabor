@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión Proveedores - Sabores{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center mt-5 mb-5">
+<div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+
+    <div class="card card-custom p-4">
+        <div class="card-body text-center">
+            
+            <div class="mb-4">
+                <!-- Icono de camión (truck) para la sección de Proveedores -->
+                <i class="fas fa-truck fa-3x" style="color: #22c55e;"></i> 
+                <h1 class="h3 fw-bold mt-3" style="color: #333;">Acceso de Proveedores</h1>
+                <p class="text-muted">Inicia sesión con tus credenciales de proveedor aprobado.</p>
+            </div>
+            
+            {# Mensajes de Django #}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" action="{% url 'proveedores:login_proveedor' %}">
+
+                {% csrf_token %}
+                <!-- Campo: RUT / ID Fiscal -->
+                <div class="mb-3 text-start">
+                    <label for="rut_empresa" class="form-label-custom">
+                        <i class="fas fa-id-card me-1"></i> RUT / ID Fiscal
+                    </label>
+                    <input type="text" 
+                           class="form-control form-control-custom" 
+                           id="rut_empresa" 
+                           name="rut_empresa" 
+                           placeholder="Ej: 900.123.456-7"
+                           value="{{ rut_empresa }}"
+                           required>
+                </div>
+                
+                <!-- Campo: Correo Electrónico -->
+                <div class="mb-3 text-start">
+                    <label for="email_contacto" class="form-label-custom">
+                        <i class="fas fa-envelope me-1"></i> Correo Electrónico
+                    </label>
+                    <input type="email" 
+                           class="form-control form-control-custom" 
+                           id="email_contacto" 
+                           name="email_contacto" 
+                           placeholder="contacto@empresa.com"
+                           value="{{ email_contacto }}"
+                           required>
+                </div>
+                
+                <!-- Campo: Contraseña -->
+                <div class="mb-4 text-start">
+                    <label for="password" class="form-label-custom">
+                        <i class="fas fa-lock me-1"></i> Contraseña
+                    </label>
+                    <input type="password" 
+                           class="form-control form-control-custom" 
+                           id="password" 
+                           name="password" 
+                           placeholder="Contraseña"
+                           required>
+                </div>
+            
+                
+                <!-- ESTO ES LO QUE DEBES REEMPLAZAR -->
+                <button type="submit" class="btn btn-primary-custom w-100 mb-3">
+                       <i class="fas fa-sign-in-alt me-2"></i> Entrar como Proveedor
+                </button>
+                        
+                        {# Campo oculto para la redirección post-login #}
+                        <input type="hidden" name="next" value="{{ next|default:'/proveedores/dashboard/' }}" />
+                    </form>
+            
+            <hr class="my-3">
+            
+            <p class="small text-muted mb-2">
+                ¿Aún no estás registrado como proveedor? 
+                <a href="{% url 'proveedores:registro_proveedor' %}" style="color: #22c55e; font-weight: 600;">Regístrate aquí</a>
+            </p>
+            
+            <p class="small text-muted mb-0">
+                <a href="#" style="color: #6b7280;">¿Olvidaste tu contraseña?</a>
+            </p>
+            
+        </div>
+    </div>
+    
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Añadir validación visual en tiempo real
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const rutField = document.getElementById('rut_empresa');
+    const emailField = document.getElementById('email_contacto');
+    const passwordField = document.getElementById('password');
+
+    // Validación visual en tiempo real
+    [rutField, emailField, passwordField].forEach(field => {
+        field.addEventListener('blur', function() {
+            if (this.value.trim() === '') {
+                this.classList.add('is-invalid');
+                this.classList.remove('is-valid');
+            } else {
+                this.classList.add('is-valid');
+                this.classList.remove('is-invalid');
+            }
+        });
+        
+        field.addEventListener('input', function() {
+            this.classList.remove('is-invalid', 'is-valid');
+        });
+    });
+
+    // Validación de formato de email
+    emailField.addEventListener('blur', function() {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (this.value && !emailRegex.test(this.value)) {
+            this.classList.add('is-invalid');
+            this.classList.remove('is-valid');
+        }
+    });
+});
+</script>
+
+<style>
+.form-control-custom {
+    border: 2px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control-custom:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+.form-control-custom.is-valid {
+    border-color: #22c55e;
+}
+
+.form-control-custom.is-invalid {
+    border-color: #ef4444;
+}
+
+.form-label-custom {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.btn-primary-custom {
+    background-color: #22c55e;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    background-color: #16a34a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.card-custom {
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border: 1px solid #22c55e;
+}
+</style>
+
+{% endblock %}

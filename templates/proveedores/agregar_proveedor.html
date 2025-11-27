@@ -1,0 +1,425 @@
+{% extends 'base.html' %}
+
+{% block title %}Agregar Proveedor - Sabores{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header con Breadcrumb -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'clientes:dashboard_cliente' %}" class="text-success">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'proveedores:lista_proveedores' %}" class="text-success">Proveedores</a></li>
+                <li class="breadcrumb-item active">Agregar Proveedor</li>
+               
+            </ol>
+        </nav>
+        <h2 class="fw-bold">
+            <i class="fas fa-truck text-success me-2"></i>
+            Registrar Nuevo Proveedor
+        </h2>
+        <p class="text-muted">Complete la información del proveedor de alimentos</p>
+    </div>
+
+    <div class="row">
+        <!-- Formulario Principal -->
+        <div class="col-lg-8">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Información Básica -->
+                <div class="card-custom p-4 mb-4">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-info-circle text-success me-2"></i>
+                        Información Básica
+                    </h4>
+
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="nombre_empresa" class="form-label-custom">
+                                <i class="fas fa-building me-2"></i>Nombre de la Empresa *
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-custom" 
+                                id="nombre_empresa" 
+                                name="nombre_empresa"
+                                placeholder="Ej: Restaurante El Buen Sabor"
+                                required
+                            >
+                        </div>
+                        <div class="col-md-4">
+                            <label for="rut_empresa" class="form-label-custom">
+                                <i class="fas fa-id-card me-2"></i>RUT Empresa *
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-custom" 
+                                id="rut_empresa" 
+                                name="rut_empresa"
+                                placeholder="12.345.678-9"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label-custom">
+                            <i class="fas fa-align-left me-2"></i>Descripción
+                        </label>
+                        <textarea 
+                            class="form-control form-control-custom" 
+                            id="descripcion" 
+                            name="descripcion"
+                            rows="3"
+                            placeholder="Describe el tipo de comida que ofrece el proveedor..."
+                        ></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="tipo_cocina" class="form-label-custom">
+                                <i class="fas fa-utensils me-2"></i>Tipo de Cocina *
+                            </label>
+                            <select class="form-select form-control-custom" id="tipo_cocina" name="tipo_cocina" required>
+                                <option value="" selected disabled>Seleccione...</option>
+                                <option value="casera">Comida Casera</option>
+                                <option value="italiana">Italiana</option>
+                                <option value="china">China</option>
+                                <option value="mexicana">Mexicana</option>
+                                <option value="japonesa">Japonesa</option>
+                                <option value="vegetariana">Vegetariana/Vegana</option>
+                                <option value="rapida">Comida Rápida</option>
+                                <option value="marina">Mariscos</option>
+                                <option value="parrilla">Parrilla/Carnes</option>
+                                <option value="otra">Otra</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="especialidad" class="form-label-custom">
+                                <i class="fas fa-star me-2"></i>Especialidad
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-custom" 
+                                id="especialidad" 
+                                name="especialidad"
+                                placeholder="Ej: Pizzas artesanales"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de Contacto -->
+                <div class="card-custom p-4 mb-4">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-address-book text-success me-2"></i>
+                        Datos de Contacto
+                    </h4>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="nombre_contacto" class="form-label-custom">
+                                <i class="fas fa-user me-2"></i>Nombre del Contacto *
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-custom" 
+                                id="nombre_contacto" 
+                                name="nombre_contacto"
+                                placeholder="Nombre completo"
+                                required
+                            >
+                        </div>
+                        <div class="col-md-6">
+                            <label for="cargo_contacto" class="form-label-custom">
+                                <i class="fas fa-briefcase me-2"></i>Cargo
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control form-control-custom" 
+                                id="cargo_contacto" 
+                                name="cargo_contacto"
+                                placeholder="Ej: Gerente de Ventas"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="telefono" class="form-label-custom">
+                                <i class="fas fa-phone me-2"></i>Teléfono *
+                            </label>
+                            <input 
+                                type="tel" 
+                                class="form-control form-control-custom" 
+                                id="telefono" 
+                                name="telefono"
+                                placeholder="+56912345678"
+                                required
+                            >
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label-custom">
+                                <i class="fas fa-envelope me-2"></i>Email *
+                            </label>
+                            <input 
+                                type="email" 
+                                class="form-control form-control-custom" 
+                                id="email" 
+                                name="email"
+                                placeholder="contacto@proveedor.com"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="direccion" class="form-label-custom">
+                            <i class="fas fa-map-marker-alt me-2"></i>Dirección del Local *
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-custom" 
+                            id="direccion" 
+                            name="direccion"
+                            placeholder="Calle, número, comuna"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Configuración de Servicio -->
+                <div class="card-custom p-4 mb-4">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-cogs text-success me-2"></i>
+                        Configuración de Servicio
+                    </h4>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="tiempo_preparacion" class="form-label-custom">
+                                <i class="fas fa-clock me-2"></i>Tiempo de Preparación (minutos) *
+                            </label>
+                            <input 
+                                type="number" 
+                                class="form-control form-control-custom" 
+                                id="tiempo_preparacion" 
+                                name="tiempo_preparacion"
+                                min="15"
+                                max="180"
+                                value="30"
+                                required
+                            >
+                        </div>
+                        <div class="col-md-6">
+                            <label for="capacidad_diaria" class="form-label-custom">
+                                <i class="fas fa-boxes me-2"></i>Capacidad Diaria (platos)
+                            </label>
+                            <input 
+                                type="number" 
+                                class="form-control form-control-custom" 
+                                id="capacidad_diaria" 
+                                name="capacidad_diaria"
+                                min="10"
+                                placeholder="Ej: 50"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="comision" class="form-label-custom">
+                                <i class="fas fa-percent me-2"></i>Comisión (%) *
+                            </label>
+                            <input 
+                                type="number" 
+                                class="form-control form-control-custom" 
+                                id="comision" 
+                                name="comision"
+                                min="0"
+                                max="50"
+                                step="0.1"
+                                value="15"
+                                required
+                            >
+                            <small class="text-muted">Porcentaje que Sabores retiene</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="calificacion" class="form-label-custom">
+                                <i class="fas fa-star me-2"></i>Calificación Inicial
+                            </label>
+                            <select class="form-select form-control-custom" id="calificacion" name="calificacion">
+                                <option value="5" selected>⭐⭐⭐⭐⭐ Excelente</option>
+                                <option value="4">⭐⭐⭐⭐ Muy Bueno</option>
+                                <option value="3">⭐⭐⭐ Bueno</option>
+                                <option value="2">⭐⭐ Regular</option>
+                                <option value="1">⭐ Necesita Mejorar</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="activo" name="activo" checked>
+                        <label class="form-check-label" for="activo">
+                            Proveedor activo (disponible para recibir pedidos)
+                        </label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="delivery_propio" name="delivery_propio">
+                        <label class="form-check-label" for="delivery_propio">
+                            El proveedor tiene servicio de delivery propio
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Documentación -->
+                <div class="card-custom p-4 mb-4">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-file-alt text-success me-2"></i>
+                        Documentación
+                    </h4>
+
+                    <div class="mb-3">
+                        <label for="logo" class="form-label-custom">
+                            <i class="fas fa-image me-2"></i>Logo del Proveedor
+                        </label>
+                        <input 
+                            type="file" 
+                            class="form-control form-control-custom" 
+                            id="logo" 
+                            name="logo"
+                            accept="image/*"
+                        >
+                        <small class="text-muted">Formatos permitidos: JPG, PNG. Tamaño máximo: 2MB</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="certificados" class="form-label-custom">
+                            <i class="fas fa-certificate me-2"></i>Certificados Sanitarios
+                        </label>
+                        <input 
+                            type="file" 
+                            class="form-control form-control-custom" 
+                            id="certificados" 
+                            name="certificados"
+                            accept=".pdf,.jpg,.png"
+                            multiple
+                        >
+                        <small class="text-muted">Puedes subir múltiples archivos</small>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="d-flex gap-2 mb-4">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="fas fa-save me-2"></i>Registrar Proveedor
+                    </button>
+                    <a href="#" class="btn btn-outline-custom">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sidebar con Ayuda -->
+        <div class="col-lg-4">
+            <!-- Información de Ayuda -->
+            <div class="card-custom p-4 mb-4" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-lightbulb text-success me-2"></i>
+                    Consejos
+                </h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Verifica que el RUT esté correcto
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Solicita certificados sanitarios vigentes
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Define una comisión justa para ambas partes
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Confirma la capacidad diaria del proveedor
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Campos Requeridos -->
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-asterisk text-danger me-2"></i>
+                    Campos Obligatorios
+                </h5>
+                <div class="small">
+                    <p class="mb-2"><strong>Información Básica:</strong></p>
+                    <ul class="ps-3 mb-3">
+                        <li>Nombre de la Empresa</li>
+                        <li>RUT Empresa</li>
+                        <li>Tipo de Cocina</li>
+                    </ul>
+                    
+                    <p class="mb-2"><strong>Contacto:</strong></p>
+                    <ul class="ps-3 mb-3">
+                        <li>Nombre del Contacto</li>
+                        <li>Teléfono</li>
+                        <li>Email</li>
+                        <li>Dirección</li>
+                    </ul>
+                    
+                    <p class="mb-2"><strong>Servicio:</strong></p>
+                    <ul class="ps-3 mb-0">
+                        <li>Tiempo de Preparación</li>
+                        <li>Comisión</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Siguiente Paso -->
+            <div class="card-custom p-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-arrow-right text-success me-2"></i>
+                    Siguiente Paso
+                </h5>
+                <p class="small text-muted mb-3">
+                    Después de registrar al proveedor, podrás:
+                </p>
+                <ul class="small mb-0">
+                    <li class="mb-2">Agregar sus platos al catálogo</li>
+                    <li class="mb-2">Configurar sus ofertas diarias</li>
+                    <li class="mb-2">Gestionar su disponibilidad</li>
+                    <li class="mb-2">Ver reportes de ventas</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación del RUT
+document.getElementById('rut_empresa').addEventListener('blur', function() {
+    const rut = this.value.replace(/\./g, '').replace('-', '');
+    if (rut.length < 8) {
+        this.classList.add('is-invalid');
+    } else {
+        this.classList.remove('is-invalid');
+        this.classList.add('is-valid');
+    }
+});
+
+// Preview del logo
+document.getElementById('logo').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file && file.size > 2 * 1024 * 1024) {
+        alert('El archivo es muy grande. Máximo 2MB');
+        this.value = '';
+    }
+});
+</script>
+{% endblock %}

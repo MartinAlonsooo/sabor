@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Perfil - Sabores{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="mb-4">
+        <h2 class="fw-bold">Mi Perfil</h2>
+        <p class="text-muted">Gestiona tu información personal</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Información Personal -->
+        <div class="col-lg-8">
+            <div class="card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fas fa-user-edit text-success me-2"></i>
+                        Información Personal
+                    </h4>
+                </div>
+
+                <form method="POST" action="{% url 'clientes:perfil_cliente' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Nombre y Apellido -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label-custom">
+                                <i class="fas fa-user me-2"></i>Nombre
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.first_name.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label-custom">
+                                <i class="fas fa-user me-2"></i>Apellido
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.last_name.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Email (solo lectura) -->
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label-custom">
+                            <i class="fas fa-envelope me-2"></i>Correo Electrónico
+                        </label>
+                        {{ form.email }}
+                        <small class="text-muted d-block mt-1">
+                            {{ form.email.help_text }}
+                        </small>
+                    </div>
+
+                    <!-- RUT (solo lectura) -->
+                    <div class="mb-3">
+                        <label class="form-label-custom">
+                            <i class="fas fa-id-card me-2"></i>RUT
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-custom" 
+                            value="{{ cliente.rut }}" 
+                            disabled
+                        >
+                        <small class="text-muted d-block mt-1">
+                            El RUT no puede ser modificado
+                        </small>
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="mb-3">
+                        <label for="{{ form.telefono.id_for_label }}" class="form-label-custom">
+                            <i class="fas fa-phone me-2"></i>Teléfono
+                        </label>
+                        {{ form.telefono }}
+                        {% if form.telefono.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.telefono.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Dirección -->
+                    <div class="mb-4">
+                        <label for="{{ form.direccion.id_for_label }}" class="form-label-custom">
+                            <i class="fas fa-map-marker-alt me-2"></i>Dirección de Entrega
+                        </label>
+                        {{ form.direccion }}
+                        {% if form.direccion.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.direccion.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="fas fa-save me-2"></i>Guardar Cambios
+                        </button>
+                        <a href="{% url 'clientes:home_cliente' %}" class="btn btn-outline-custom">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sección de Seguridad -->
+            <div class="card-custom p-4 mt-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-shield-alt text-success me-2"></i>
+                    Seguridad
+                </h4>
+
+                <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded mb-3">
+                    <div>
+                        <h6 class="mb-1">Contraseña</h6>
+                        <small class="text-muted">
+                            Última actualización: Hace 3 meses
+                        </small>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-outline-custom">
+                        <i class="fas fa-key me-1"></i>Cambiar
+                    </a>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                    <div>
+                        <h6 class="mb-1">Autenticación de Dos Factores</h6>
+                        <small class="text-muted">
+                            Agrega una capa extra de seguridad
+                        </small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-custom" disabled>
+                        <i class="fas fa-mobile-alt me-1"></i>Activar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar con Resumen -->
+        <div class="col-lg-4">
+            <!-- Card de Usuario -->
+            <div class="card-custom p-4 text-center mb-4">
+                <div class="mb-3">
+                    <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ user.first_name.0|upper }}{{ user.last_name.0|upper }}
+                    </div>
+                </div>
+                <h4 class="fw-bold mb-1">{{ user.get_full_name }}</h4>
+                <p class="text-muted mb-3">{{ user.email }}</p>
+                <span class="badge badge-custom badge-success">
+                    <i class="fas fa-check-circle me-1"></i>Cuenta Activa
+                </span>
+            </div>
+
+            <!-- Estadísticas Rápidas -->
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-chart-bar text-success me-2"></i>
+                    Resumen
+                </h5>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Miembro desde</span>
+                        <span class="fw-bold">{{ user.date_joined|date:"M Y" }}</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Total Pedidos</span>
+                        <span class="fw-bold">{{ cliente.pedidos.count|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Saldo Disponible</span>
+                        <span class="fw-bold text-success">
+                            ${{ cliente.cuenta.saldo_disponible|default:0|floatformat:0 }}
+                        </span>
+                    </div>
+                </div>
+
+                <hr>
+
+                <a href="{% url 'clientes:cuenta_cliente' %}" class="btn btn-outline-custom w-100">
+                    <i class="fas fa-wallet me-2"></i>Ver Mi Cuenta
+                </a>
+            </div>
+
+            <!-- Acciones Rápidas -->
+            <div class="card-custom p-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-bolt text-success me-2"></i>
+                    Acciones Rápidas
+                </h5>
+                
+                <div class="d-grid gap-2">
+                    <a href="#" class="btn btn-outline-custom text-start">
+                        <i class="fas fa-shopping-bag me-2"></i>Hacer un Pedido
+                    </a>
+                    <a href="#" class="btn btn-outline-custom text-start">
+                        <i class="fas fa-history me-2"></i>Mis Pedidos
+                    </a>
+                    <a href="{% url 'clientes:menu_semanal_cliente' %}" class="btn btn-outline-custom text-start">
+                        <i class="fas fa-calendar-week me-2"></i>Menú Semanal
+                    </a>
+                </div>
+            </div>
+
+            <!-- Zona de Peligro -->
+            <div class="card-custom p-4 mt-4 border border-danger">
+                <h5 class="fw-bold text-danger mb-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Zona de Peligro
+                </h5>
+                
+                <p class="text-muted small mb-3">
+                    Una vez que elimines tu cuenta, no hay vuelta atrás. Por favor, confirma.
+                </p>
+                
+                <button class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                    <i class="fas fa-trash-alt me-2"></i>Eliminar Cuenta
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Eliminación -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-exclamation-triangle text-danger me-2"></i>
+                    Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar tu cuenta?</p>
+                <p class="text-danger mb-0">
+                    <strong>Esta acción no se puede deshacer.</strong> 
+                    Se eliminarán todos tus datos, pedidos e historial.
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-danger">
+                    Sí, Eliminar mi Cuenta
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos adicionales para el avatar */
+.rounded-circle {
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+}
+
+/* Animación hover para botones */
+.btn-outline-custom:hover {
+    transform: translateX(5px);
+    transition: transform 0.2s;
+}
+</style>
+{% endblock %}

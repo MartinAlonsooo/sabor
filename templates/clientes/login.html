@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión - Sabores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background: var(--bg-secondary);
+    }
+
+    .login-card {
+        background: var(--bg-primary);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        max-width: 450px;
+        width: 100%;
+        padding: 3rem 2.5rem;
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .login-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .login-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .login-subtitle {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        transition: all 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0095ff;
+        box-shadow: 0 0 0 3px rgba(0,149,255,0.1);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.6;
+    }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+        padding: 0.5rem;
+    }
+
+    .remember-forgot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .remember-me input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .remember-me label {
+        color: var(--text-primary);
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .forgot-link {
+        color: #0095ff;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    .btn-login {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #0095ff 0%, #0077cc 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 1rem;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0,149,255,0.3);
+    }
+
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .divider {
+        text-align: center;
+        margin: 1.5rem 0;
+        position: relative;
+    }
+
+    .divider::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 100%;
+        height: 1px;
+        background: var(--border-color);
+    }
+
+    .divider span {
+        background: var(--bg-primary);
+        padding: 0 1rem;
+        color: var(--text-secondary);
+        position: relative;
+        font-size: 0.9rem;
+    }
+
+    .register-link {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    .register-link a {
+        color: #0095ff;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .register-link a:hover {
+        text-decoration: underline;
+    }
+
+    .error-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border-left: 4px solid #28a745;
+    }
+
+    @media (max-width: 480px) {
+        .login-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+        }
+
+        .remember-forgot {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <!-- Header -->
+        <div class="login-header">
+            <div class="login-icon">🍽️</div>
+            <h1 class="login-title">Iniciar Sesión</h1>
+            <p class="login-subtitle">Bienvenido de vuelta a Sabores</p>
+        </div>
+
+        <!-- Mensajes de Error/Éxito -->
+        {% if messages %}
+        <div class="error-messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {% if message.tags == 'error' %}
+                    ❌
+                {% elif message.tags == 'success' %}
+                    ✓
+                {% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Formulario de Login -->
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="username" class="form-label">Email</label>
+                <input 
+                    type="email" 
+                    id="username" 
+                    name="username" 
+                    class="form-control" 
+                    placeholder="tu@email.com"
+                    required
+                    autofocus
+                    value="{{ request.POST.username|default:'' }}"
+                >
+            </div>
+
+            <!-- Contraseña -->
+            <div class="form-group">
+                <label for="password" class="form-label">Contraseña</label>
+                <div class="password-wrapper">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control" 
+                        placeholder="••••••••"
+                        required
+                    >
+                    <button 
+                        type="button" 
+                        class="toggle-password" 
+                        onclick="togglePassword()"
+                        aria-label="Mostrar contraseña"
+                    >
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recordarme / Olvidé contraseña -->
+            <div class="remember-forgot">
+                <div class="remember-me">
+                    <input 
+                        type="checkbox" 
+                        id="remember" 
+                        name="remember"
+                        {% if request.POST.remember %}checked{% endif %}
+                    >
+                    <label for="remember">Recordarme</label>
+                </div>
+                <a href="{% url 'clientes:password_reset' %}" class="forgot-link">
+                    ¿Olvidaste tu contraseña?
+                </a>
+            </div>
+
+            <!-- Botón de Login -->
+            <button type="submit" class="btn-login">
+                🔐 Iniciar Sesión
+            </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="divider">
+            <span>o</span>
+        </div>
+
+        <!-- Link de Registro -->
+        <div class="register-link">
+            ¿No tienes una cuenta? 
+            <a href="{% url 'clientes:registro_cliente' %}">Regístrate aquí</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const toggleBtn = document.querySelector('.toggle-password');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleBtn.textContent = '🙈';
+        } else {
+            passwordInput.type = 'password';
+            toggleBtn.textContent = '👁️';
+        }
+    }
+
+    // Auto-ocultar mensajes después de 5 segundos
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            alert.style.transition = 'opacity 0.5s ease';
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 500);
+        });
+    }, 5000);
+</script>
+{% endblock %}

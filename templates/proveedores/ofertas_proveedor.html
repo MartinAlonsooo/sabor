@@ -1,0 +1,588 @@
+{% extends 'proveedores/base_proveedor.html' %}
+
+{% block title %}Gestión de Ofertas - Sabores{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'clientes:home_cliente' %}" class="text-success">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="#" class="text-success">Proveedores</a></li>
+                <li class="breadcrumb-item active">Ofertas Diarias</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold">
+                    <i class="fas fa-tags text-success me-2"></i>
+                    Gestión de Ofertas Diarias
+                </h2>
+                <p class="text-muted mb-0">Actualiza la disponibilidad de platos de los proveedores</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-custom" onclick="actualizarTodo()">
+                    <i class="fas fa-sync me-2"></i>Actualizar Todo
+                </button>
+                <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#nuevaOfertaModal">
+                    <i class="fas fa-plus me-2"></i>Nueva Oferta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selector de Fecha -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-8">
+            <div class="card-custom p-3">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <label class="form-label-custom mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>Fecha:
+                        </label>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-outline-custom" onclick="cambiarFecha(-1)">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                    </div>
+                    <div class="col-auto">
+                        <input 
+                            type="date" 
+                            class="form-control form-control-custom" 
+                            id="fechaSeleccionada"
+                            value="{{ fecha_seleccionada|date:'Y-m-d' }}"
+                            onchange="cargarOfertas()"
+                        >
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-outline-custom" onclick="cambiarFecha(1)">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-primary-custom" onclick="hoy()">
+                            <i class="fas fa-calendar-day me-1"></i>Hoy
+                        </button>
+                    </div>
+                    <div class="col">
+                        <span class="badge badge-custom badge-info fs-6" id="diaSemana">
+                            {{ fecha_seleccionada|date:'l' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-custom p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="text-muted">Total Ofertas Activas</small>
+                        <h4 class="fw-bold mb-0 text-success" id="totalOfertas">{{ total_ofertas|default:0 }}</h4>
+                    </div>
+                    <div class="bg-success bg-opacity-10 rounded p-3">
+                        <i class="fas fa-percentage fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs de Proveedores -->
+    <div class="card-custom p-3 mb-4">
+        <div class="d-flex align-items-center gap-2 overflow-auto">
+            <button class="btn btn-sm btn-primary-custom active" data-proveedor="todos" onclick="filtrarProveedor('todos')">
+                <i class="fas fa-th me-1"></i>Todos
+            </button>
+            {% for proveedor in proveedores %}
+            <button class="btn btn-sm btn-outline-custom" data-proveedor="{{ proveedor.id }}" onclick="filtrarProveedor({{ proveedor.id }})">
+                {% if proveedor.logo %}
+                <img src="{{ proveedor.logo.url }}" class="rounded-circle me-1" style="width: 20px; height: 20px; object-fit: cover;">
+                {% endif %}
+                {{ proveedor.nombre_empresa }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Grid de Ofertas por Proveedor -->
+    <div class="row g-4">
+        {% for proveedor in proveedores %}
+        <div class="col-12 proveedor-section" data-proveedor-id="{{ proveedor.id }}">
+            <div class="card-custom p-4">
+                <!-- Header del Proveedor -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center">
+                        {% if proveedor.logo %}
+                        <img src="{{ proveedor.logo.url }}" alt="{{ proveedor.nombre_empresa }}" 
+                             class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-success bg-opacity-10 rounded me-3 d-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-store fa-2x text-success"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h4 class="fw-bold mb-1">{{ proveedor.nombre_empresa }}</h4>
+                            <div class="d-flex gap-3 text-muted small">
+                                <span>
+                                    <i class="fas fa-utensils me-1"></i>
+                                    {{ proveedor.get_tipo_cocina_display }}
+                                </span>
+                                <span>
+                                    <i class="fas fa-star text-warning me-1"></i>
+                                    {{ proveedor.calificacion }}
+                                </span>
+                                <span>
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ proveedor.tiempo_preparacion }} min
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-success" onclick="agregarOferta({{ proveedor.id }})">
+                            <i class="fas fa-plus me-1"></i>Agregar Plato
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla de Ofertas del Proveedor -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Plato</th>
+                                <th class="text-center">Precio</th>
+                                <th class="text-center">Stock Disponible</th>
+                                <th class="text-center">Vendidos</th>
+                                <th class="text-center">Estado</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for oferta in proveedor.ofertas_dia %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if oferta.plato.imagen %}
+                                        <img src="{{ oferta.plato.imagen.url }}" alt="{{ oferta.plato.nombre }}" 
+                                             class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                        {% else %}
+                                        <div class="bg-success bg-opacity-10 rounded me-3 d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px;">
+                                            <i class="fas fa-utensils text-success"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">{{ oferta.plato.nombre }}</h6>
+                                            <small class="text-muted">{{ oferta.plato.categoria }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-bold text-success">${{ oferta.precio }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <button class="btn btn-sm btn-outline-secondary" 
+                                                onclick="ajustarStock({{ oferta.id }}, -5)">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input 
+                                            type="number" 
+                                            class="form-control form-control-custom text-center" 
+                                            style="width: 80px;"
+                                            value="{{ oferta.stock_disponible }}"
+                                            min="0"
+                                            onchange="actualizarStock({{ oferta.id }}, this.value)"
+                                        >
+                                        <button class="btn btn-sm btn-outline-secondary" 
+                                                onclick="ajustarStock({{ oferta.id }}, 5)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    {% if oferta.stock_disponible < 5 %}
+                                    <small class="text-danger d-block mt-1">
+                                        <i class="fas fa-exclamation-triangle"></i> Stock bajo
+                                    </small>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-custom badge-info">
+                                        {{ oferta.cantidad_vendida|default:0 }}
+                                    </span>
+                                    {% if oferta.cantidad_vendida > 10 %}
+                                    <small class="text-success d-block mt-1">
+                                        <i class="fas fa-fire"></i> Popular
+                                    </small>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-flex justify-content-center">
+                                        <input 
+                                            class="form-check-input" 
+                                            type="checkbox" 
+                                            id="disponible{{ oferta.id }}"
+                                            {% if oferta.disponible %}checked{% endif %}
+                                            onchange="toggleDisponibilidad({{ oferta.id }})"
+                                        >
+                                    </div>
+                                    <small class="text-muted">
+                                        {% if oferta.disponible %}Disponible{% else %}Agotado{% endif %}
+                                    </small>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="tooltip" title="Editar Oferta"
+                                                onclick="editarOferta({{ oferta.id }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-success"
+                                                data-bs-toggle="tooltip" title="Duplicar para Mañana"
+                                                onclick="duplicarOferta({{ oferta.id }})">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="tooltip" title="Eliminar"
+                                                onclick="eliminarOferta({{ oferta.id }})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                    No hay ofertas para este día
+                                    <button class="btn btn-sm btn-primary-custom mt-2" 
+                                            onclick="agregarOferta({{ proveedor.id }})">
+                                        <i class="fas fa-plus me-1"></i>Agregar Primera Oferta
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Resumen del Proveedor -->
+                <div class="row g-3 mt-3 pt-3 border-top">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <small class="text-muted d-block">Platos Disponibles</small>
+                            <h5 class="fw-bold mb-0 text-success">{{ proveedor.ofertas_dia|length }}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <small class="text-muted d-block">Stock Total</small>
+                            <h5 class="fw-bold mb-0">{{ proveedor.stock_total|default:0 }}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <small class="text-muted d-block">Vendidos Hoy</small>
+                            <h5 class="fw-bold mb-0">{{ proveedor.vendidos_hoy|default:0 }}</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <small class="text-muted d-block">Ingresos Estimados</small>
+                            <h5 class="fw-bold mb-0 text-success">${{ proveedor.ingresos_estimados|default:0 }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card-custom p-5 text-center">
+                <i class="fas fa-store-slash fa-4x text-muted mb-3"></i>
+                <h4 class="fw-bold mb-2">No hay proveedores activos</h4>
+                <p class="text-muted mb-3">Primero debes agregar proveedores al sistema</p>
+                <a href="#" class="btn btn-primary-custom">
+                    <i class="fas fa-plus me-2"></i>Agregar Proveedor
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modal: Nueva Oferta -->
+<div class="modal fade" id="nuevaOfertaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-plus-circle text-success me-2"></i>
+                    Agregar Nueva Oferta
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formNuevaOferta" onsubmit="guardarOferta(event)">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Proveedor</label>
+                        <select class="form-select form-control-custom" id="proveedorSelect" required onchange="cargarPlatosProveedor()">
+                            <option value="">Seleccione...</option>
+                            {% for proveedor in proveedores %}
+                            <option value="{{ proveedor.id }}">{{ proveedor.nombre_empresa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom">Plato</label>
+                        <select class="form-select form-control-custom" id="platoSelect" required>
+                            <option value="">Primero seleccione un proveedor</option>
+                        </select>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label-custom">Precio</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control form-control-custom" id="precioInput" min="0" step="100" required>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label-custom">Stock</label>
+                            <input type="number" class="form-control form-control-custom" id="stockInput" min="0" value="20" required>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="disponibleInput" checked>
+                        <label class="form-check-label" for="disponibleInput">
+                            Disponible inmediatamente
+                        </label>
+                    </div>
+
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>La oferta se creará para la fecha seleccionada: <strong id="fechaOferta"></strong></small>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="fas fa-save me-2"></i>Guardar Oferta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Variables globales
+let proveedorActual = 'todos';
+let fechaActual = new Date(document.getElementById('fechaSeleccionada').value);
+
+// Inicialización
+document.addEventListener('DOMContentLoaded', function() {
+    actualizarFechaOferta();
+    const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltips.forEach(el => new bootstrap.Tooltip(el));
+});
+
+// Navegación de fechas
+function cambiarFecha(dias) {
+    const input = document.getElementById('fechaSeleccionada');
+    const fecha = new Date(input.value);
+    fecha.setDate(fecha.getDate() + dias);
+    input.value = fecha.toISOString().split('T')[0];
+    cargarOfertas();
+}
+
+function hoy() {
+    const input = document.getElementById('fechaSeleccionada');
+    input.value = new Date().toISOString().split('T')[0];
+    cargarOfertas();
+}
+
+function cargarOfertas() {
+    const fecha = document.getElementById('fechaSeleccionada').value;
+    console.log('Cargando ofertas para:', fecha);
+    // Aquí harías una petición AJAX para recargar las ofertas
+    window.location.href = `?fecha=${fecha}`;
+}
+
+// Filtrado por proveedor
+function filtrarProveedor(id) {
+    proveedorActual = id;
+    
+    // Actualizar botones
+    document.querySelectorAll('[data-proveedor]').forEach(btn => {
+        btn.classList.remove('btn-primary-custom', 'active');
+        btn.classList.add('btn-outline-custom');
+    });
+    event.target.closest('button').classList.remove('btn-outline-custom');
+    event.target.closest('button').classList.add('btn-primary-custom', 'active');
+    
+    // Mostrar/ocultar secciones
+    document.querySelectorAll('.proveedor-section').forEach(section => {
+        if (id === 'todos' || section.dataset.proveedorId == id) {
+            section.style.display = 'block';
+        } else {
+            section.style.display = 'none';
+        }
+    });
+}
+
+// Gestión de stock
+function ajustarStock(ofertaId, cantidad) {
+    const input = event.target.closest('td').querySelector('input');
+    const nuevoStock = Math.max(0, parseInt(input.value) + cantidad);
+    input.value = nuevoStock;
+    actualizarStock(ofertaId, nuevoStock);
+}
+
+function actualizarStock(ofertaId, nuevoStock) {
+    console.log(`Actualizar stock oferta ${ofertaId} a ${nuevoStock}`);
+    // Aquí harías la petición AJAX
+    // fetch(`/proveedores/ofertas/${ofertaId}/stock/`, {...})
+}
+
+// Toggle disponibilidad
+function toggleDisponibilidad(ofertaId) {
+    const checkbox = document.getElementById(`disponible${ofertaId}`);
+    const disponible = checkbox.checked;
+    console.log(`Toggle disponibilidad oferta ${ofertaId}: ${disponible}`);
+    // Aquí harías la petición AJAX
+}
+
+// CRUD Ofertas
+function agregarOferta(proveedorId) {
+    document.getElementById('proveedorSelect').value = proveedorId;
+    cargarPlatosProveedor();
+    const modal = new bootstrap.Modal(document.getElementById('nuevaOfertaModal'));
+    modal.show();
+}
+
+function cargarPlatosProveedor() {
+    const proveedorId = document.getElementById('proveedorSelect').value;
+    const platoSelect = document.getElementById('platoSelect');
+    
+    if (!proveedorId) {
+        platoSelect.innerHTML = '<option value="">Primero seleccione un proveedor</option>';
+        return;
+    }
+    
+    // Aquí harías una petición AJAX para cargar los platos
+    platoSelect.innerHTML = '<option value="">Cargando platos...</option>';
+    
+    // Simulación
+    setTimeout(() => {
+        platoSelect.innerHTML = `
+            <option value="">Seleccione un plato</option>
+            <option value="1">Pizza Margherita - $8.990</option>
+            <option value="2">Pasta Carbonara - $7.990</option>
+            <option value="3">Ensalada César - $6.990</option>
+        `;
+    }, 500);
+}
+
+function guardarOferta(event) {
+    event.preventDefault();
+    
+    const datos = {
+        proveedor: document.getElementById('proveedorSelect').value,
+        plato: document.getElementById('platoSelect').value,
+        precio: document.getElementById('precioInput').value,
+        stock: document.getElementById('stockInput').value,
+        disponible: document.getElementById('disponibleInput').checked,
+        fecha: document.getElementById('fechaSeleccionada').value
+    };
+    
+    console.log('Guardar oferta:', datos);
+    
+    // Aquí harías la petición AJAX
+    // fetch('/proveedores/ofertas/crear/', {...})
+    
+    alert('Oferta guardada correctamente');
+    bootstrap.Modal.getInstance(document.getElementById('nuevaOfertaModal')).hide();
+    location.reload();
+}
+
+function editarOferta(ofertaId) {
+    console.log('Editar oferta:', ofertaId);
+    // Implementar modal de edición
+}
+
+function duplicarOferta(ofertaId) {
+    if (confirm('¿Duplicar esta oferta para el día siguiente?')) {
+        console.log('Duplicar oferta:', ofertaId);
+        alert('Oferta duplicada correctamente');
+    }
+}
+
+function eliminarOferta(ofertaId) {
+    if (confirm('¿Eliminar esta oferta?\n\nEsta acción no se puede deshacer.')) {
+        console.log('Eliminar oferta:', ofertaId);
+        alert('Oferta eliminada');
+        location.reload();
+    }
+}
+
+function actualizarTodo() {
+    if (confirm('¿Actualizar todas las ofertas del día?')) {
+        console.log('Actualizar todo');
+        location.reload();
+    }
+}
+
+function actualizarFechaOferta() {
+    const fecha = document.getElementById('fechaSeleccionada').value;
+    const fechaFormatted = new Date(fecha).toLocaleDateString('es-CL', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    document.getElementById('fechaOferta').textContent = fechaFormatted;
+}
+</script>
+
+<style>
+/* Estilos para tabs de proveedores */
+.overflow-auto::-webkit-scrollbar {
+    height: 6px;
+}
+
+.overflow-auto::-webkit-scrollbar-thumb {
+    background: #22c55e;
+    border-radius: 3px;
+}
+
+/* Animación para switch */
+.form-check-input:checked {
+    background-color: #22c55e;
+    border-color: #22c55e;
+}
+
+/* Stock input personalizado */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+}
+
+/* Tabla responsive mejorada */
+.table-responsive {
+    border-radius: 8px;
+}
+
+/* Highlight para stock bajo */
+tr:has(small.text-danger) {
+    background-color: #fef2f2;
+}
+</style>
+{% endblock %}

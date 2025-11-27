@@ -1,0 +1,579 @@
+{% extends 'proveedores/base_proveedor.html' %}
+{% load static %}
+
+{% block title %}Lista de Proveedores - Sabores{% endblock %}
+
+{% block styles %}
+<style>
+/* Animación para las filas */
+.proveedor-row {
+    transition: background-color 0.2s;
+}
+
+.proveedor-row:hover {
+    background-color: #f9fafb;
+}
+
+/* Estilo para tabla responsive */
+.table-responsive {
+    border-radius: 12px;
+}
+
+/* Animación para bulk actions */
+#bulkActions {
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translate(-50%, 100%);
+        opacity: 0;
+    }
+    to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+}
+
+/* Mejorar paginación */
+.pagination .page-link {
+    border-radius: 8px;
+    margin: 0 2px;
+    border: 1px solid #e5e7eb;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #22c55e;
+    border-color: #22c55e;
+}
+
+.form-label-custom {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.badge-custom {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">
+            <i class="fas fa-truck text-success me-2"></i>
+            Gestión de Proveedores
+        </h2>
+        <p class="text-muted mb-0">Administra tus proveedores de alimentos</p>
+    </div>
+    <a href="#" class="btn btn-primary-custom">
+        <i class="fas fa-plus me-2"></i>Nuevo Proveedor
+    </a>
+</div>
+
+<!-- Tarjetas de Estadísticas -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-custom p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1 small">Total Proveedores</p>
+                    <h3 class="fw-bold mb-0">{{ total_proveedores|default:0 }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 rounded p-3">
+                    <i class="fas fa-truck fa-2x text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-custom p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1 small">Proveedores Activos</p>
+                    <h3 class="fw-bold mb-0 text-success">{{ proveedores_activos|default:0 }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 rounded p-3">
+                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-custom p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1 small">Platos Disponibles</p>
+                    <h3 class="fw-bold mb-0">{{ total_platos|default:0 }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 rounded p-3">
+                    <i class="fas fa-utensils fa-2x text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-custom p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="text-muted mb-1 small">Pedidos Este Mes</p>
+                    <h3 class="fw-bold mb-0 text-success">{{ pedidos_mes|default:0 }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 rounded p-3">
+                    <i class="fas fa-shopping-bag fa-2x text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros y Búsqueda -->
+<div class="card card-custom p-3 mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label-custom small mb-1">
+                <i class="fas fa-search me-1"></i>Buscar
+            </label>
+            <input 
+                type="text" 
+                class="form-control form-control-custom" 
+                id="searchInput"
+                placeholder="Buscar por nombre, RUT o tipo..."
+            >
+        </div>
+        <div class="col-md-2">
+            <label class="form-label-custom small mb-1">
+                <i class="fas fa-filter me-1"></i>Estado
+            </label>
+            <select class="form-select form-control-custom" id="filterEstado">
+                <option value="">Todos</option>
+                <option value="activo">Activos</option>
+                <option value="inactivo">Inactivos</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label-custom small mb-1">
+                <i class="fas fa-utensils me-1"></i>Tipo de Cocina
+            </label>
+            <select class="form-select form-control-custom" id="filterTipo">
+                <option value="">Todos</option>
+                <option value="casera">Casera</option>
+                <option value="italiana">Italiana</option>
+                <option value="china">China</option>
+                <option value="mexicana">Mexicana</option>
+                <option value="japonesa">Japonesa</option>
+                <option value="vegetariana">Vegetariana</option>
+                <option value="rapida">Rápida</option>
+                <option value="marina">Mariscos</option>
+                <option value="parrilla">Parrilla</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label-custom small mb-1">
+                <i class="fas fa-star me-1"></i>Calificación
+            </label>
+            <select class="form-select form-control-custom" id="filterCalificacion">
+                <option value="">Todas</option>
+                <option value="5">⭐⭐⭐⭐⭐</option>
+                <option value="4">⭐⭐⭐⭐+</option>
+                <option value="3">⭐⭐⭐+</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-custom w-100" onclick="limpiarFiltros()">
+                <i class="fas fa-times me-1"></i>Limpiar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Proveedores -->
+<div class="card card-custom">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="proveedoresTable">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">
+                        <input type="checkbox" class="form-check-input" id="selectAll">
+                    </th>
+                    <th>Proveedor</th>
+                    <th>Contacto</th>
+                    <th>Tipo de Cocina</th>
+                    <th class="text-center">Platos</th>
+                    <th class="text-center">Calificación</th>
+                    <th class="text-center">Comisión</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-end pe-4">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for proveedor in proveedores %}
+                <tr class="proveedor-row" 
+                    data-estado="{{ proveedor.activo|yesno:'activo,inactivo' }}"
+                    data-tipo="{{ proveedor.tipo_cocina }}"
+                    data-calificacion="{{ proveedor.calificacion }}">
+                    <td class="ps-4">
+                        <input type="checkbox" class="form-check-input row-checkbox" value="{{ proveedor.id }}">
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            {% if proveedor.logo %}
+                            <img src="{{ proveedor.logo.url }}" alt="{{ proveedor.nombre_empresa }}" 
+                                 class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                            {% else %}
+                            <div class="bg-success bg-opacity-10 rounded me-3 d-flex align-items-center justify-content-center" 
+                                 style="width: 50px; height: 50px;">
+                                <i class="fas fa-store text-success"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ proveedor.nombre_empresa }}</h6>
+                                <small class="text-muted">RUT: {{ proveedor.rut_empresa }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>
+                            <div class="small">{{ proveedor.nombre_contacto }}</div>
+                            <div class="small text-muted">
+                                <i class="fas fa-phone me-1"></i>{{ proveedor.telefono }}
+                            </div>
+                            <div class="small text-muted">
+                                <i class="fas fa-envelope me-1"></i>{{ proveedor.email }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-utensils me-1"></i>
+                            {{ proveedor.get_tipo_cocina_display }}
+                        </span>
+                        {% if proveedor.especialidad %}
+                        <div class="small text-muted mt-1">{{ proveedor.especialidad }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-info">
+                            {{ proveedor.platos.count|default:0 }} platos
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <div>
+                            <span class="fw-bold">{{ proveedor.calificacion }}</span>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <small class="text-muted">({{ proveedor.total_reviews|default:0 }} reviews)</small>
+                    </td>
+                    <td class="text-center">
+                        <span class="fw-bold text-success">{{ proveedor.comision }}%</span>
+                    </td>
+                    <td class="text-center">
+                        {% if proveedor.activo %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-check-circle me-1"></i>Activo
+                        </span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">
+                            <i class="fas fa-pause-circle me-1"></i>Inactivo
+                        </span>
+                        {% endif %}
+                        {% if proveedor.delivery_propio %}
+                        <div class="small text-muted mt-1">
+                            <i class="fas fa-shipping-fast"></i> Delivery propio
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-sm btn-outline-success" 
+                                    data-bs-toggle="tooltip" title="Ver Detalles"
+                                    onclick="verDetalles({{ proveedor.id }})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <a href="{% url 'proveedores:editar_proveedor' proveedor.pk %}" class="btn btn-sm btn-outline-primary"
+                               data-bs-toggle="tooltip" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'proveedores:ofertas_proveedor' %}" class="btn btn-sm btn-outline-secondary"
+                                    data-bs-toggle="tooltip" title="Gestionar Ofertas">
+                                <i class="fas fa-tags"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="tooltip" title="Eliminar"
+                                    onclick="confirmarEliminar({{ proveedor.id }}, '{{ proveedor.nombre_empresa }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3 d-block"></i>
+                        <p class="text-muted mb-3">No hay proveedores registrados</p>
+                        <a href="#" class="btn btn-primary-custom">
+                            <i class="fas fa-plus me-2"></i>Agregar Primer Proveedor
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    {% if proveedores.has_other_pages %}
+    <div class="d-flex justify-content-between align-items-center p-3 border-top">
+        <div class="text-muted small">
+            Mostrando {{ proveedores.start_index }} - {{ proveedores.end_index }} de {{ proveedores.paginator.count }} proveedores
+        </div>
+        <nav>
+            <ul class="pagination mb-0">
+                {% if proveedores.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ proveedores.previous_page_number }}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in proveedores.paginator.page_range %}
+                    {% if num == proveedores.number %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if proveedores.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ proveedores.next_page_number }}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Acciones masivas (aparece cuando se seleccionan proveedores) -->
+<div id="bulkActions" class="position-fixed bottom-0 start-50 translate-middle-x mb-4" style="display: none; z-index: 1000;">
+    <div class="card card-custom shadow-lg p-3">
+        <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold">
+                <span id="selectedCount">0</span> seleccionados
+            </span>
+            <div class="vr"></div>
+            <button class="btn btn-sm btn-success" onclick="activarSeleccionados()">
+                <i class="fas fa-check me-1"></i>Activar
+            </button>
+            <button class="btn btn-sm btn-warning" onclick="desactivarSeleccionados()">
+                <i class="fas fa-pause me-1"></i>Desactivar
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="eliminarSeleccionados()">
+                <i class="fas fa-trash me-1"></i>Eliminar
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="limpiarSeleccion()">
+                <i class="fas fa-times me-1"></i>Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Detalles del Proveedor -->
+<div class="modal fade" id="detallesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Detalles del Proveedor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detallesContent">
+                <!-- El contenido se carga dinámicamente -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Variables globales
+let selectedProveedores = new Set();
+
+// Inicializar tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltips.forEach(el => new bootstrap.Tooltip(el));
+});
+
+// Búsqueda en tiempo real
+document.getElementById('searchInput').addEventListener('input', function() {
+    filtrarTabla();
+});
+
+// Filtros
+document.getElementById('filterEstado').addEventListener('change', filtrarTabla);
+document.getElementById('filterTipo').addEventListener('change', filtrarTabla);
+document.getElementById('filterCalificacion').addEventListener('change', filtrarTabla);
+
+function filtrarTabla() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const filterEstado = document.getElementById('filterEstado').value;
+    const filterTipo = document.getElementById('filterTipo').value;
+    const filterCalificacion = document.getElementById('filterCalificacion').value;
+    
+    const rows = document.querySelectorAll('.proveedor-row');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const estado = row.dataset.estado;
+        const tipo = row.dataset.tipo;
+        const calificacion = parseFloat(row.dataset.calificacion);
+        
+        let show = true;
+        
+        // Búsqueda
+        if (searchTerm && !text.includes(searchTerm)) {
+            show = false;
+        }
+        
+        // Filtro estado
+        if (filterEstado && estado !== filterEstado) {
+            show = false;
+        }
+        
+        // Filtro tipo
+        if (filterTipo && tipo !== filterTipo) {
+            show = false;
+        }
+        
+        // Filtro calificación
+        if (filterCalificacion) {
+            const minCalif = parseFloat(filterCalificacion);
+            if (calificacion < minCalif) {
+                show = false;
+            }
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+function limpiarFiltros() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('filterEstado').value = '';
+    document.getElementById('filterTipo').value = '';
+    document.getElementById('filterCalificacion').value = '';
+    filtrarTabla();
+}
+
+// Selección múltiple
+document.getElementById('selectAll')?.addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    checkboxes.forEach(cb => {
+        cb.checked = this.checked;
+        if (this.checked) {
+            selectedProveedores.add(cb.value);
+        } else {
+            selectedProveedores.delete(cb.value);
+        }
+    });
+    updateBulkActions();
+});
+
+document.querySelectorAll('.row-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        if (this.checked) {
+            selectedProveedores.add(this.value);
+        } else {
+            selectedProveedores.delete(this.value);
+        }
+        updateBulkActions();
+    });
+});
+
+function updateBulkActions() {
+    const count = selectedProveedores.size;
+    const bulkActions = document.getElementById('bulkActions');
+    const selectedCount = document.getElementById('selectedCount');
+    
+    if (count > 0) {
+        bulkActions.style.display = 'block';
+        selectedCount.textContent = count;
+    } else {
+        bulkActions.style.display = 'none';
+    }
+}
+
+function limpiarSeleccion() {
+    selectedProveedores.clear();
+    document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+    document.getElementById('selectAll').checked = false;
+    updateBulkActions();
+}
+
+// Ver detalles
+function verDetalles(id) {
+    const modal = new bootstrap.Modal(document.getElementById('detallesModal'));
+    modal.show();
+    
+    // Aquí harías una petición AJAX para cargar los detalles
+    setTimeout(() => {
+        document.getElementById('detallesContent').innerHTML = `
+            <p>Cargando detalles del proveedor #${id}...</p>
+        `;
+    }, 500);
+}
+
+// Confirmar eliminación
+function confirmarEliminar(id, nombre) {
+    if (confirm(`¿Estás seguro de eliminar al proveedor "${nombre}"?\n\nEsta acción no se puede deshacer.`)) {
+        console.log('Eliminar proveedor:', id);
+        alert('Proveedor eliminado correctamente');
+        // Recargar la página o actualizar la tabla
+    }
+}
+
+// Acciones masivas
+function activarSeleccionados() {
+    if (confirm(`¿Activar ${selectedProveedores.size} proveedores?`)) {
+        console.log('Activar:', Array.from(selectedProveedores));
+        limpiarSeleccion();
+        alert('Proveedores activados');
+    }
+}
+
+function desactivarSeleccionados() {
+    if (confirm(`¿Desactivar ${selectedProveedores.size} proveedores?`)) {
+        console.log('Desactivar:', Array.from(selectedProveedores));
+        limpiarSeleccion();
+        alert('Proveedores desactivados');
+    }
+}
+
+function eliminarSeleccionados() {
+    if (confirm(`¿ELIMINAR ${selectedProveedores.size} proveedores?\n\n⚠️ Esta acción no se puede deshacer.`)) {
+        console.log('Eliminar:', Array.from(selectedProveedores));
+        limpiarSeleccion();
+        alert('Proveedores eliminados');
+    }
+}
+</script>
+{% endblock %}

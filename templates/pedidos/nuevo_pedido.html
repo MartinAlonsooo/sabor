@@ -1,0 +1,840 @@
+{% extends 'base.html' %}
+
+{% block title %}Nuevo Pedido - Club Almacén{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pedido-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .pedido-grid {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+    }
+
+    /* Sección Principal */
+    .pedido-main {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .section-card {
+        background: var(--bg-primary);
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Selección de Productos */
+    .productos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .producto-mini {
+        background: var(--bg-secondary);
+        padding: 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+        position: relative;
+    }
+
+    .producto-mini:hover {
+        border-color: var(--accent-color);
+        transform: translateY(-2px);
+    }
+
+    .producto-mini.selected {
+        border-color: var(--accent-color);
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    }
+
+    .producto-mini-imagen {
+        width: 100%;
+        height: 120px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .producto-mini-imagen span {
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .producto-mini-nombre {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .producto-mini-precio {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .check-icon {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: var(--accent-color);
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+
+    .producto-mini.selected .check-icon {
+        display: flex;
+    }
+
+    /* Formulario de Información */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(0,149,255,0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .radio-group {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .radio-option {
+        flex: 1;
+        padding: 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+
+    .radio-option:hover {
+        border-color: var(--accent-color);
+        background: var(--bg-secondary);
+    }
+
+    .radio-option input[type="radio"] {
+        display: none;
+    }
+
+    .radio-option input[type="radio"]:checked + label {
+        color: var(--accent-color);
+        font-weight: 700;
+    }
+
+    .radio-option.selected {
+        border-color: var(--accent-color);
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    }
+
+    /* Sidebar - Resumen */
+    .pedido-sidebar {
+        position: sticky;
+        top: 2rem;
+        height: fit-content;
+    }
+
+    .resumen-card {
+        background: var(--bg-primary);
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .resumen-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .carrito-items {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-bottom: 1.5rem;
+    }
+
+    .carrito-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+    }
+
+    .carrito-imagen {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .carrito-info {
+        flex: 1;
+    }
+
+    .carrito-nombre {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .carrito-precio {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .cantidad-selector-mini {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .btn-cantidad-mini {
+        width: 24px;
+        height: 24px;
+        border: none;
+        background: var(--accent-color);
+        color: white;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .cantidad-display {
+        min-width: 30px;
+        text-align: center;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .btn-eliminar {
+        color: #dc3545;
+        cursor: pointer;
+        font-size: 1.2rem;
+    }
+
+    .carrito-empty {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-secondary);
+    }
+
+    .carrito-empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    /* Resumen de Costos */
+    .resumen-costos {
+        border-top: 2px solid var(--border-color);
+        padding-top: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .costo-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        color: var(--text-secondary);
+    }
+
+    .costo-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        border-top: 2px solid var(--border-color);
+        margin-top: 0.5rem;
+    }
+
+    .costo-total .monto {
+        color: var(--accent-color);
+    }
+
+    /* Botones de Acción */
+    .btn-finalizar {
+        width: 100%;
+        padding: 1rem;
+        background: var(--accent-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 0.75rem;
+    }
+
+    .btn-finalizar:hover {
+        background: #0077cc;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,149,255,0.3);
+    }
+
+    .btn-finalizar:disabled {
+        background: var(--border-color);
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-cancelar {
+        width: 100%;
+        padding: 0.75rem;
+        background: transparent;
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-cancelar:hover {
+        background: var(--bg-secondary);
+    }
+
+    /* Steps Progress */
+    .steps-progress {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: var(--bg-primary);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .step {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+    }
+
+    .step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        width: 100%;
+        height: 2px;
+        background: var(--border-color);
+        z-index: 0;
+    }
+
+    .step.active:not(:last-child)::after {
+        background: var(--accent-color);
+    }
+
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: white;
+        z-index: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .step.active .step-circle {
+        background: var(--accent-color);
+    }
+
+    .step.completed .step-circle {
+        background: #28a745;
+    }
+
+    .step-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-align: center;
+    }
+
+    .step.active .step-label {
+        color: var(--accent-color);
+        font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .pedido-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pedido-sidebar {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .productos-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .steps-progress {
+            overflow-x: auto;
+        }
+
+        .step {
+            min-width: 100px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="pedido-container">
+        <!-- Progress Steps -->
+        <div class="steps-progress">
+            <div class="step active">
+                <div class="step-circle">1</div>
+                <div class="step-label">Seleccionar Productos</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">2</div>
+                <div class="step-label">Información de Entrega</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Confirmar Pedido</div>
+            </div>
+        </div>
+
+        <div class="pedido-grid">
+            <!-- Sección Principal -->
+            <div class="pedido-main">
+                <!-- Paso 1: Selección de Productos -->
+                <div class="section-card" id="step1">
+                    <h2 class="section-title">🛒 Selecciona tus Productos</h2>
+                    <p class="section-subtitle">Elige los productos que deseas agregar a tu pedido</p>
+
+                    <div class="productos-grid">
+                        <!-- Producto 1 -->
+                        <div class="producto-mini" onclick="toggleProducto(1, 'Arroz Premium 5kg', 8990)">
+                            <div class="check-icon">✓</div>
+                            <div class="producto-mini-imagen">
+                                <span>🍚</span>
+                            </div>
+                            <div class="producto-mini-nombre">Arroz Premium Grado 1 - 5kg</div>
+                            <div class="producto-mini-precio">$8.990</div>
+                        </div>
+
+                        <!-- Producto 2 -->
+                        <div class="producto-mini" onclick="toggleProducto(2, 'Gaseosa Pack x12', 12500)">
+                            <div class="check-icon">✓</div>
+                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
+                                <span>🥤</span>
+                            </div>
+                            <div class="producto-mini-nombre">Gaseosa 2L - Pack x12</div>
+                            <div class="producto-mini-precio">$12.500</div>
+                        </div>
+
+                        <!-- Producto 3 -->
+                        <div class="producto-mini" onclick="toggleProducto(3, 'Detergente 5L', 6990)">
+                            <div class="check-icon">✓</div>
+                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <span>🧹</span>
+                            </div>
+                            <div class="producto-mini-nombre">Detergente Industrial 5L</div>
+                            <div class="producto-mini-precio">$6.990</div>
+                        </div>
+
+                        <!-- Producto 4 -->
+                        <div class="producto-mini" onclick="toggleProducto(4, 'Harina 25kg', 15900)">
+                            <div class="check-icon">✓</div>
+                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <span>🥖</span>
+                            </div>
+                            <div class="producto-mini-nombre">Harina 0000 - 25kg</div>
+                            <div class="producto-mini-precio">$15.900</div>
+                        </div>
+
+                        <!-- Producto 5 -->
+                        <div class="producto-mini" onclick="toggleProducto(5, 'Leche Caja x12', 9990)">
+                            <div class="check-icon">✓</div>
+                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                                <span>🥛</span>
+                            </div>
+                            <div class="producto-mini-nombre">Leche Entera - Caja x12</div>
+                            <div class="producto-mini-precio">$9.990</div>
+                        </div>
+
+                        <!-- Producto 6 -->
+                        <div class="producto-mini" onclick="toggleProducto(6, 'Fideos Pack x20', 11900)">
+                            <div class="check-icon">✓</div>
+                            <div class="producto-mini-imagen">
+                                <span>🍝</span>
+                            </div>
+                            <div class="producto-mini-nombre">Fideos Variados - Pack x20</div>
+                            <div class="producto-mini-precio">$11.900</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Información de Entrega -->
+                <div class="section-card" id="step2" style="display: none;">
+                    <h2 class="section-title">📍 Información de Entrega</h2>
+                    <p class="section-subtitle">Completa los datos para la entrega de tu pedido</p>
+
+                    <form id="formEntrega">
+                        <!-- Tipo de Entrega -->
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Entrega *</label>
+                            <div class="radio-group">
+                                <div class="radio-option selected" onclick="seleccionarEntrega('domicilio')">
+                                    <input type="radio" name="tipo_entrega" value="domicilio" checked>
+                                    <label>
+                                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚚</div>
+                                        <div>A Domicilio</div>
+                                    </label>
+                                </div>
+                                <div class="radio-option" onclick="seleccionarEntrega('retiro')">
+                                    <input type="radio" name="tipo_entrega" value="retiro">
+                                    <label>
+                                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🏪</div>
+                                        <div>Retiro en Local</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dirección -->
+                        <div class="form-group" id="direccionGroup">
+                            <label class="form-label">Dirección de Entrega *</label>
+                            <input type="text" class="form-control" placeholder="Ej: Av. Principal 1234" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Comuna *</label>
+                                <select class="form-control" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option>Santiago</option>
+                                    <option>Providencia</option>
+                                    <option>Las Condes</option>
+                                    <option>Maipú</option>
+                                    <option>La Florida</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Región *</label>
+                                <select class="form-control" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option>Región Metropolitana</option>
+                                    <option>Valparaíso</option>
+                                    <option>Biobío</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Fecha y Hora -->
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Fecha de Entrega *</label>
+                                <input type="date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Hora Preferida *</label>
+                                <select class="form-control" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option>09:00 - 12:00</option>
+                                    <option>12:00 - 15:00</option>
+                                    <option>15:00 - 18:00</option>
+                                    <option>18:00 - 21:00</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Referencia -->
+                        <div class="form-group">
+                            <label class="form-label">Referencia (opcional)</label>
+                            <textarea class="form-control" placeholder="Ej: Casa azul, portón blanco, timbre 101"></textarea>
+                        </div>
+
+                        <!-- Método de Pago -->
+                        <div class="form-group">
+                            <label class="form-label">Método de Pago *</label>
+                            <select class="form-control" required>
+                                <option value="">Seleccionar...</option>
+                                <option>💵 Efectivo</option>
+                                <option>💳 Tarjeta de Crédito</option>
+                                <option>🏦 Transferencia</option>
+                                <option>💰 Cuenta de Cliente</option>
+                            </select>
+                        </div>
+
+                        <!-- Observaciones -->
+                        <div class="form-group">
+                            <label class="form-label">Observaciones (opcional)</label>
+                            <textarea class="form-control" placeholder="Agrega cualquier comentario adicional sobre tu pedido"></textarea>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar - Resumen del Pedido -->
+            <div class="pedido-sidebar">
+                <div class="resumen-card">
+                    <h3 class="resumen-title">📋 Resumen del Pedido</h3>
+
+                    <!-- Items del Carrito -->
+                    <div class="carrito-items" id="carritoItems">
+                        <div class="carrito-empty">
+                            <div class="carrito-empty-icon">🛒</div>
+                            <div>Tu carrito está vacío</div>
+                            <div style="font-size: 0.85rem; margin-top: 0.5rem;">Selecciona productos para comenzar</div>
+                        </div>
+                    </div>
+
+                    <!-- Resumen de Costos -->
+                    <div class="resumen-costos" id="resumenCostos" style="display: none;">
+                        <div class="costo-item">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">$0</span>
+                        </div>
+                        <div class="costo-item">
+                            <span>Envío:</span>
+                            <span id="envio">$2.000</span>
+                        </div>
+                        <div class="costo-total">
+                            <span>Total:</span>
+                            <span class="monto" id="total">$0</span>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <button class="btn-finalizar" id="btnContinuar" onclick="continuarPaso()" disabled>
+                        Continuar →
+                    </button>
+                    <button class="btn-cancelar" onclick="window.history.back()">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let carrito = [];
+    let pasoActual = 1;
+
+    function toggleProducto(id, nombre, precio) {
+        const productoElement = event.currentTarget;
+        const existe = carrito.find(item => item.id === id);
+
+        if (existe) {
+            // Remover del carrito
+            carrito = carrito.filter(item => item.id !== id);
+            productoElement.classList.remove('selected');
+        } else {
+            // Agregar al carrito
+            carrito.push({ id, nombre, precio, cantidad: 1 });
+            productoElement.classList.add('selected');
+        }
+
+        actualizarCarrito();
+    }
+
+    function actualizarCarrito() {
+        const carritoItems = document.getElementById('carritoItems');
+        const btnContinuar = document.getElementById('btnContinuar');
+        
+        if (carrito.length === 0) {
+            carritoItems.innerHTML = `
+                <div class="carrito-empty">
+                    <div class="carrito-empty-icon">🛒</div>
+                    <div>Tu carrito está vacío</div>
+                    <div style="font-size: 0.85rem; margin-top: 0.5rem;">Selecciona productos para comenzar</div>
+                </div>
+            `;
+            btnContinuar.disabled = true;
+            document.getElementById('resumenCostos').style.display = 'none';
+            return;
+        }
+
+        btnContinuar.disabled = false;
+        document.getElementById('resumenCostos').style.display = 'block';
+
+        let html = '';
+        let subtotal = 0;
+
+        carrito.forEach(item => {
+            subtotal += item.precio * item.cantidad;
+            html += `
+                <div class="carrito-item">
+                    <div class="carrito-imagen">
+                        <span style="font-size: 1.5rem; color: white;">📦</span>
+                    </div>
+                    <div class="carrito-info">
+                        <div class="carrito-nombre">${item.nombre}</div>
+                        <div class="carrito-precio">$${item.precio.toLocaleString()}</div>
+                        <div class="cantidad-selector-mini">
+                            <button class="btn-cantidad-mini" onclick="cambiarCantidad(${item.id}, -1)">−</button>
+                            <span class="cantidad-display">${item.cantidad}</span>
+                            <button class="btn-cantidad-mini" onclick="cambiarCantidad(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="btn-eliminar" onclick="eliminarItem(${item.id})">🗑️</div>
+                </div>
+            `;
+        });
+
+        carritoItems.innerHTML = html;
+
+        const envio = 2000;
+        const total = subtotal + envio;
+
+        document.getElementById('subtotal').textContent = `$${subtotal.toLocaleString()}`;
+        document.getElementById('envio').textContent = `$${envio.toLocaleString()}`;
+        document.getElementById('total').textContent = `$${total.toLocaleString()}`;
+    }
+
+    function cambiarCantidad(id, delta) {
+        const item = carrito.find(i => i.id === id);
+        if (item) {
+            item.cantidad += delta;
+            if (item.cantidad < 1) item.cantidad = 1;
+            actualizarCarrito();
+        }
+    }
+
+    function eliminarItem(id) {
+        carrito = carrito.filter(item => item.id !== id);
+        document.querySelector(`.producto-mini[onclick*="${id}"]`)?.classList.remove('selected');
+        actualizarCarrito();
+    }
+
+    function continuarPaso() {
+        if (pasoActual === 1) {
+            // Ir al paso 2
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            document.getElementById('btnContinuar').textContent = 'Finalizar Pedido →';
+            
+            // Actualizar steps
+            document.querySelectorAll('.step')[1].classList.add('active');
+            document.querySelectorAll('.step')[0].classList.add('completed');
+            
+            pasoActual = 2;
+        } else if (pasoActual === 2) {
+            // Finalizar pedido
+            finalizarPedido();
+        }
+    }
+
+    function seleccionarEntrega(tipo) {
+        document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('selected'));
+        event.currentTarget.classList.add('selected');
+        
+        const direccionGroup = document.getElementById('direccionGroup');
+        if (tipo === 'retiro') {
+            direccionGroup.style.display = 'none';
+        } else {
+            direccionGroup.style.display = 'block';
+        }
+    }
+
+    function finalizarPedido() {
+        // Validar formulario
+        const form = document.getElementById('formEntrega');
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        // Simular envío
+        alert('✓ ¡Pedido creado exitosamente!\n\nNúmero de pedido: #PED' + Date.now());
+        window.location.href = "{% url 'proveedores:directorio_proveedores' %}";
+    }
+</script>
+{% endblock %}

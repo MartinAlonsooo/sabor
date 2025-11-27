@@ -1,0 +1,578 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Restaurant El Comilón{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    /* Header */
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+        margin-bottom: 2rem;
+        color: white;
+        text-align: center;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--bg-primary);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--accent-color);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+
+    .stat-trend {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.3rem 0.6rem;
+        border-radius: 12px;
+    }
+
+    .trend-up {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .trend-down {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--accent-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        background: var(--bg-primary);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-btn {
+        background: var(--bg-secondary);
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .action-btn:hover {
+        border-color: var(--accent-color);
+        background: var(--bg-primary);
+        transform: translateY(-2px);
+    }
+
+    .action-icon {
+        font-size: 2.5rem;
+    }
+
+    .action-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    /* Pedidos Pendientes */
+    .pedidos-section {
+        background: var(--bg-primary);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        margin-bottom: 2rem;
+    }
+
+    .pedidos-grid {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .pedido-card {
+        background: var(--bg-secondary);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border-left: 4px solid var(--accent-color);
+        transition: all 0.2s;
+    }
+
+    .pedido-card:hover {
+        transform: translateX(4px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .pedido-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .pedido-numero {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .pedido-tiempo {
+        background: #fff3cd;
+        color: #856404;
+        padding: 0.4rem 0.8rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .pedido-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .info-label {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .info-value {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .pedido-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-pedido {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-aceptar {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-aceptar:hover {
+        background: #20c997;
+    }
+
+    .btn-rechazar {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-rechazar:hover {
+        background: #c82333;
+    }
+
+    .btn-detalle {
+        background: var(--accent-color);
+        color: white;
+    }
+
+    .btn-detalle:hover {
+        background: #0077cc;
+    }
+
+    /* Platos Populares */
+    .platos-section {
+        background: var(--bg-primary);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .plato-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+
+    .plato-item:hover {
+        transform: translateX(4px);
+    }
+
+    .plato-imagen {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+
+    .plato-info {
+        flex: 1;
+    }
+
+    .plato-nombre {
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .plato-ventas {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .plato-precio {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .actions-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .pedido-info {
+            grid-template-columns: 1fr;
+        }
+
+        .pedido-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="page-header">
+            <h1 class="page-title">🍽️ Dashboard - Restaurant El Comilón</h1>
+            <p class="page-subtitle">Panel de control y gestión de pedidos</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon">📦</span>
+                    <span class="stat-trend trend-up">↑ 12%</span>
+                </div>
+                <div class="stat-value">{{ pedidos_hoy|default:15 }}</div>
+                <div class="stat-label">Pedidos Hoy</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon">⏰</span>
+                    <span class="stat-trend trend-up">↑ 5%</span>
+                </div>
+                <div class="stat-value">{{ pedidos_pendientes|default:3 }}</div>
+                <div class="stat-label">Pedidos Pendientes</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon">💰</span>
+                    <span class="stat-trend trend-up">↑ 18%</span>
+                </div>
+                <div class="stat-value">${{ ventas_hoy|default:"125400"|floatformat:0 }}</div>
+                <div class="stat-label">Ventas Hoy</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon">⭐</span>
+                    <span class="stat-trend trend-up">↑ 0.2</span>
+                </div>
+                <div class="stat-value">{{ calificacion|default:"4.8" }}</div>
+                <div class="stat-label">Calificación Promedio</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2 class="section-title">⚡ Acciones Rápidas</h2>
+            <div class="actions-grid">
+
+                <a href="{% url 'restaurante:agregar_plato' %}" class="action-btn">
+                    <span class="action-icon">➕</span>
+                    <span class="action-label">Agregar Plato</span>
+                </a>
+
+                <a href="{% url 'restaurante:catalogo_platos' %}" class="action-btn">
+                    <span class="action-icon">🍽️</span>
+                    <span class="action-label">Catálogo Público</span>
+                </a>
+
+                <a href="{% url 'restaurante:gestion_platos' %}" class="action-btn">
+                    <span class="action-icon">⚙️</span>
+                    <span class="action-label">Gestión Platos</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Pedidos Pendientes -->
+            <div class="col-lg-8">
+                <div class="pedidos-section">
+                    <h2 class="section-title">⏰ Pedidos Pendientes</h2>
+                    
+                    {% if pedidos_pendientes_lista %}
+                    <div class="pedidos-grid">
+                        {% for pedido in pedidos_pendientes_lista %}
+                        <div class="pedido-card">
+                            <div class="pedido-header">
+                                <span class="pedido-numero">📦 Pedido #{{ pedido.id }}</span>
+                                <span class="pedido-tiempo">⏱️ Hace {{ pedido.tiempo_transcurrido }}</span>
+                            </div>
+
+                            <div class="pedido-info">
+                                <div class="info-item">
+                                    <span class="info-label">Cliente</span>
+                                    <span class="info-value">{{ pedido.cliente.user.get_full_name }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Platos</span>
+                                    <span class="info-value">{{ pedido.detalles.count }} item(s)</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Total</span>
+                                    <span class="info-value">${{ pedido.total|floatformat:0 }}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Entrega</span>
+                                    <span class="info-value">{{ pedido.get_tipo_entrega_display }}</span>
+                                </div>
+                            </div>
+
+                            <div class="pedido-actions">
+                                {% for item in pedido.items.all %}
+                                <a href="{% url 'restaurante:detalle_plato' item.plato.id %}" class="btn-pedido btn-detalle">
+                                    👁️ Ver Detalle del Plato {{ item.plato.nombre }}
+                                </a>
+                            {% endfor %}
+                                <button class="btn-pedido btn-aceptar" onclick="aceptarPedido({{ pedido.id }})">
+                                    ✓ Aceptar
+                                </button>
+                                <button class="btn-pedido btn-rechazar" onclick="rechazarPedido({{ pedido.id }})">
+                                    ✗ Rechazar
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>No hay pedidos pendientes en este momento</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Platos Populares -->
+            <div class="col-lg-4">
+                <div class="platos-section">
+                    <h2 class="section-title">🔥 Platos Más Vendidos</h2>
+                    
+                    <div class="plato-item">
+                        <div class="plato-imagen">🍚</div>
+                        <div class="plato-info">
+                            <div class="plato-nombre">Arroz con Pollo</div>
+                            <div class="plato-ventas">45 pedidos esta semana</div>
+                        </div>
+                        <div class="plato-precio">$8.990</div>
+                    </div>
+
+                    <div class="plato-item">
+                        <div class="plato-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">🍝</div>
+                        <div class="plato-info">
+                            <div class="plato-nombre">Pasta Carbonara</div>
+                            <div class="plato-ventas">38 pedidos esta semana</div>
+                        </div>
+                        <div class="plato-precio">$12.500</div>
+                    </div>
+
+                    <div class="plato-item">
+                        <div class="plato-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">🥗</div>
+                        <div class="plato-info">
+                            <div class="plato-nombre">Ensalada César</div>
+                            <div class="plato-ventas">32 pedidos esta semana</div>
+                        </div>
+                        <div class="plato-precio">$7.990</div>
+                    </div>
+
+                    <div class="plato-item">
+                        <div class="plato-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🍕</div>
+                        <div class="plato-info">
+                            <div class="plato-nombre">Pizza Napolitana</div>
+                            <div class="plato-ventas">28 pedidos esta semana</div>
+                        </div>
+                        <div class="plato-precio">$14.990</div>
+                    </div>
+
+                    <div class="plato-item">
+                        <div class="plato-imagen" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">🍔</div>
+                        <div class="plato-info">
+                            <div class="plato-nombre">Hamburguesa Clásica</div>
+                            <div class="plato-ventas">25 pedidos esta semana</div>
+                        </div>
+                        <div class="plato-precio">$9.990</div>
+                    </div>
+
+                    <a href="{% url 'restaurante:catalogo_platos' %}" style="display: block; text-align: center; margin-top: 1rem; color: var(--accent-color); text-decoration: none; font-weight: 600;">
+                        Ver todos los platos →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function aceptarPedido(id) {
+        if (confirm('¿Aceptar este pedido?')) {
+            // Aquí iría la lógica para aceptar el pedido
+            alert(`✓ Pedido #${id} aceptado`);
+            location.reload();
+        }
+    }
+
+    function rechazarPedido(id) {
+        if (confirm('¿Rechazar este pedido? Esta acción no se puede deshacer.')) {
+            // Aquí iría la lógica para rechazar el pedido
+            alert(`✗ Pedido #${id} rechazado`);
+            location.reload();
+        }
+    }
+</script>
+{% endblock %}

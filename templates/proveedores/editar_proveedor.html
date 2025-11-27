@@ -1,0 +1,575 @@
+{% extends 'proveedores/base_proveedor.html' %}
+{% load static %}
+
+{% block title %}Editar Proveedor - Sabores{% endblock %}
+
+{% block styles %}
+<style>
+/* Estilos para el logo actual */
+.rounded {
+    transition: transform 0.3s;
+}
+
+.rounded:hover {
+    transform: scale(1.05);
+}
+
+/* Indicador de cambios no guardados */
+form.changed::before {
+    content: "⚠️ Tienes cambios sin guardar";
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    z-index: 1000;
+}
+
+.form-label-custom {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.form-control-custom {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.3s;
+}
+
+.form-control-custom:focus {
+    border-color: var(--color-primary-green);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold">
+                <i class="fas fa-edit text-success me-2"></i>
+                Editar Proveedor
+            </h2>
+            <p class="text-muted mb-0">{{ proveedor.nombre_empresa }}</p>
+        </div>
+        <div>
+            <span class="badge {% if proveedor.activo %}bg-success{% else %}bg-warning{% endif %} fs-6">
+                {% if proveedor.activo %}
+                    <i class="fas fa-check-circle me-1"></i>Activo
+                {% else %}
+                    <i class="fas fa-pause-circle me-1"></i>Inactivo
+                {% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Formulario Principal -->
+    <div class="col-lg-8">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Información Básica -->
+            <div class="card card-custom p-4 mb-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-info-circle text-success me-2"></i>
+                    Información Básica
+                </h4>
+
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <label for="nombre_empresa" class="form-label-custom">
+                            <i class="fas fa-building me-2"></i>Nombre de la Empresa *
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-custom" 
+                            id="nombre_empresa" 
+                            name="nombre_empresa"
+                            value="{{ proveedor.nombre_empresa }}"
+                            required
+                        >
+                    </div>
+                    <div class="col-md-4">
+                        <label for="rut_empresa" class="form-label-custom">
+                            <i class="fas fa-id-card me-2"></i>RUT Empresa *
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-custom" 
+                            id="rut_empresa" 
+                            name="rut_empresa"
+                            value="{{ proveedor.rut_empresa }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="descripcion" class="form-label-custom">
+                        <i class="fas fa-align-left me-2"></i>Descripción
+                    </label>
+                    <textarea 
+                        class="form-control form-control-custom" 
+                        id="descripcion" 
+                        name="descripcion"
+                        rows="3"
+                    >{{ proveedor.descripcion }}</textarea>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="tipo_cocina" class="form-label-custom">
+                            <i class="fas fa-utensils me-2"></i>Tipo de Cocina *
+                        </label>
+                        <select class="form-select form-control-custom" id="tipo_cocina" name="tipo_cocina" required>
+                            <option value="casera" {% if proveedor.tipo_cocina == 'casera' %}selected{% endif %}>Comida Casera</option>
+                            <option value="italiana" {% if proveedor.tipo_cocina == 'italiana' %}selected{% endif %}>Italiana</option>
+                            <option value="china" {% if proveedor.tipo_cocina == 'china' %}selected{% endif %}>China</option>
+                            <option value="mexicana" {% if proveedor.tipo_cocina == 'mexicana' %}selected{% endif %}>Mexicana</option>
+                            <option value="japonesa" {% if proveedor.tipo_cocina == 'japonesa' %}selected{% endif %}>Japonesa</option>
+                            <option value="vegetariana" {% if proveedor.tipo_cocina == 'vegetariana' %}selected{% endif %}>Vegetariana/Vegana</option>
+                            <option value="rapida" {% if proveedor.tipo_cocina == 'rapida' %}selected{% endif %}>Comida Rápida</option>
+                            <option value="marina" {% if proveedor.tipo_cocina == 'marina' %}selected{% endif %}>Mariscos</option>
+                            <option value="parrilla" {% if proveedor.tipo_cocina == 'parrilla' %}selected{% endif %}>Parrilla/Carnes</option>
+                            <option value="otra" {% if proveedor.tipo_cocina == 'otra' %}selected{% endif %}>Otra</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="especialidad" class="form-label-custom">
+                            <i class="fas fa-star me-2"></i>Especialidad
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-custom" 
+                            id="especialidad" 
+                            name="especialidad"
+                            value="{{ proveedor.especialidad }}"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de Contacto -->
+            <div class="card card-custom p-4 mb-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-address-book text-success me-2"></i>
+                    Datos de Contacto
+                </h4>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="nombre_contacto" class="form-label-custom">
+                            <i class="fas fa-user me-2"></i>Nombre del Contacto *
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-custom" 
+                            id="nombre_contacto" 
+                            name="nombre_contacto"
+                            value="{{ proveedor.nombre_contacto }}"
+                            required
+                        >
+                    </div>
+                    <div class="col-md-6">
+                        <label for="cargo_contacto" class="form-label-custom">
+                            <i class="fas fa-briefcase me-2"></i>Cargo
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-custom" 
+                            id="cargo_contacto" 
+                            name="cargo_contacto"
+                            value="{{ proveedor.cargo_contacto }}"
+                        >
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="telefono" class="form-label-custom">
+                            <i class="fas fa-phone me-2"></i>Teléfono *
+                        </label>
+                        <input 
+                            type="tel" 
+                            class="form-control form-control-custom" 
+                            id="telefono" 
+                            name="telefono"
+                            value="{{ proveedor.telefono }}"
+                            required
+                        >
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label-custom">
+                            <i class="fas fa-envelope me-2"></i>Email *
+                        </label>
+                        <input 
+                            type="email" 
+                            class="form-control form-control-custom" 
+                            id="email" 
+                            name="email"
+                            value="{{ proveedor.email }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="direccion" class="form-label-custom">
+                        <i class="fas fa-map-marker-alt me-2"></i>Dirección del Local *
+                    </label>
+                    <input 
+                        type="text" 
+                        class="form-control form-control-custom" 
+                        id="direccion" 
+                        name="direccion"
+                        value="{{ proveedor.direccion }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- Configuración de Servicio -->
+            <div class="card card-custom p-4 mb-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-cogs text-success me-2"></i>
+                    Configuración de Servicio
+                </h4>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="tiempo_preparacion" class="form-label-custom">
+                            <i class="fas fa-clock me-2"></i>Tiempo de Preparación (minutos) *
+                        </label>
+                        <input 
+                            type="number" 
+                            class="form-control form-control-custom" 
+                            id="tiempo_preparacion" 
+                            name="tiempo_preparacion"
+                            min="15"
+                            max="180"
+                            value="{{ proveedor.tiempo_preparacion }}"
+                            required
+                        >
+                    </div>
+                    <div class="col-md-6">
+                        <label for="capacidad_diaria" class="form-label-custom">
+                            <i class="fas fa-boxes me-2"></i>Capacidad Diaria (platos)
+                        </label>
+                        <input 
+                            type="number" 
+                            class="form-control form-control-custom" 
+                            id="capacidad_diaria" 
+                            name="capacidad_diaria"
+                            min="10"
+                            value="{{ proveedor.capacidad_diaria }}"
+                        >
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="comision" class="form-label-custom">
+                            <i class="fas fa-percent me-2"></i>Comisión (%) *
+                        </label>
+                        <input 
+                            type="number" 
+                            class="form-control form-control-custom" 
+                            id="comision" 
+                            name="comision"
+                            min="0"
+                            max="50"
+                            step="0.1"
+                            value="{{ proveedor.comision }}"
+                            required
+                        >
+                        <small class="text-muted">Porcentaje que Sabores retiene</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="calificacion" class="form-label-custom">
+                            <i class="fas fa-star me-2"></i>Calificación
+                        </label>
+                        <select class="form-select form-control-custom" id="calificacion" name="calificacion">
+                            <option value="5" {% if proveedor.calificacion == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ Excelente</option>
+                            <option value="4" {% if proveedor.calificacion == 4 %}selected{% endif %}>⭐⭐⭐⭐ Muy Bueno</option>
+                            <option value="3" {% if proveedor.calificacion == 3 %}selected{% endif %}>⭐⭐⭐ Bueno</option>
+                            <option value="2" {% if proveedor.calificacion == 2 %}selected{% endif %}>⭐⭐ Regular</option>
+                            <option value="1" {% if proveedor.calificacion == 1 %}selected{% endif %}>⭐ Necesita Mejorar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="activo" name="activo" {% if proveedor.activo %}checked{% endif %}>
+                    <label class="form-check-label" for="activo">
+                        Proveedor activo (disponible para recibir pedidos)
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="delivery_propio" name="delivery_propio" {% if proveedor.delivery_propio %}checked{% endif %}>
+                    <label class="form-check-label" for="delivery_propio">
+                        El proveedor tiene servicio de delivery propio
+                    </label>
+                </div>
+            </div>
+
+            <!-- Documentación -->
+            <div class="card card-custom p-4 mb-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-file-alt text-success me-2"></i>
+                    Documentación
+                </h4>
+
+                <!-- Logo actual -->
+                {% if proveedor.logo %}
+                <div class="mb-3">
+                    <label class="form-label-custom">Logo Actual</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="{{ proveedor.logo.url }}" alt="Logo" class="rounded" style="width: 100px; height: 100px; object-fit: cover; border: 2px solid #e5e7eb;">
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmarEliminarLogo()">
+                            <i class="fas fa-trash me-1"></i>Eliminar Logo
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="logo" class="form-label-custom">
+                        <i class="fas fa-image me-2"></i>{% if proveedor.logo %}Cambiar Logo{% else %}Subir Logo{% endif %}
+                    </label>
+                    <input 
+                        type="file" 
+                        class="form-control form-control-custom" 
+                        id="logo" 
+                        name="logo"
+                        accept="image/*"
+                    >
+                    <small class="text-muted">Formatos: JPG, PNG. Máximo: 2MB</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="certificados" class="form-label-custom">
+                        <i class="fas fa-certificate me-2"></i>Agregar Certificados Sanitarios
+                    </label>
+                    <input 
+                        type="file" 
+                        class="form-control form-control-custom" 
+                        id="certificados" 
+                        name="certificados"
+                        accept=".pdf,.jpg,.png"
+                        multiple
+                    >
+                    <small class="text-muted">Puedes subir múltiples archivos</small>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="d-flex gap-2 mb-4">
+                <button type="submit" class="btn btn-primary-custom">
+                    <i class="fas fa-save me-2"></i>Guardar Cambios
+                </button>
+                <a href="{% url 'proveedores:dashboard_proveedor' %}" class="btn btn-outline-custom">
+                    <i class="fas fa-arrow-left me-2"></i>Volver
+                </a>
+                <button type="button" class="btn btn-outline-danger ms-auto" data-bs-toggle="modal" data-bs-target="#deleteProveedorModal">
+                    <i class="fas fa-trash me-2"></i>Eliminar Proveedor
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sidebar con Estadísticas -->
+    <div class="col-lg-4">
+        <!-- Estadísticas del Proveedor -->
+        <div class="card card-custom p-4 mb-4">
+            <h5 class="fw-bold mb-4">
+                <i class="fas fa-chart-line text-success me-2"></i>
+                Estadísticas
+            </h5>
+            
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Total Platos Ofrecidos</span>
+                    <span class="fw-bold">{{ proveedor.platos.count|default:0 }}</span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Pedidos Este Mes</span>
+                    <span class="fw-bold text-success">{{ pedidos_mes|default:0 }}</span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Calificación Promedio</span>
+                    <span class="fw-bold">
+                        {{ proveedor.calificacion }} 
+                        <i class="fas fa-star text-warning"></i>
+                    </span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Fecha de Registro</span>
+                    <span class="fw-bold">{{ proveedor.fecha_registro|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+
+            <hr>
+
+            <a href="#" class="btn btn-outline-custom w-100">
+                <i class="fas fa-chart-bar me-2"></i>Ver Reporte Completo
+            </a>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="card card-custom p-4 mb-4">
+            <h5 class="fw-bold mb-3">
+                <i class="fas fa-bolt text-success me-2"></i>
+                Acciones Rápidas
+            </h5>
+            
+            <div class="d-grid gap-2">
+                <a href="#" class="btn btn-outline-custom text-start">
+                    <i class="fas fa-utensils me-2"></i>Ver Platos del Proveedor
+                </a>
+                <a href="#" class="btn btn-outline-custom text-start">
+                    <i class="fas fa-shopping-bag me-2"></i>Historial de Pedidos
+                </a>
+                <a href="{% url 'proveedores:ofertas_proveedor' %}" class="btn btn-outline-custom text-start">
+                    <i class="fas fa-tags me-2"></i>Gestionar Ofertas
+                </a>
+                <a href="#" class="btn btn-outline-custom text-start">
+                    <i class="fas fa-file-invoice-dollar me-2"></i>Facturación
+                </a>
+            </div>
+        </div>
+
+        <!-- Historial de Cambios -->
+        <div class="card card-custom p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="fas fa-history text-success me-2"></i>
+                Última Actualización
+            </h5>
+            <p class="small text-muted mb-2">
+                <i class="fas fa-clock me-1"></i>
+                {{ proveedor.fecha_actualizacion|timesince }} atrás
+            </p>
+            <p class="small text-muted mb-0">
+                <i class="fas fa-user me-1"></i>
+                Por: {{ proveedor.actualizado_por|default:"Sistema" }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Eliminación -->
+<div class="modal fade" id="deleteProveedorModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 bg-danger text-white">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3">¿Estás seguro de que deseas eliminar este proveedor?</p>
+                <div class="alert alert-danger mb-3">
+                    <strong>⚠️ Advertencia:</strong> Esta acción eliminará:
+                    <ul class="mb-0 mt-2">
+                        <li>Todos los platos asociados</li>
+                        <li>El historial de pedidos</li>
+                        <li>Las ofertas configuradas</li>
+                    </ul>
+                </div>
+                <p class="text-danger mb-0">
+                    <strong>Esta acción no se puede deshacer.</strong>
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <form method="POST" action="#" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Sí, Eliminar Proveedor
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Validación del RUT
+document.getElementById('rut_empresa').addEventListener('blur', function() {
+    const rut = this.value.replace(/\./g, '').replace('-', '');
+    if (rut.length < 8) {
+        this.classList.add('is-invalid');
+    } else {
+        this.classList.remove('is-invalid');
+        this.classList.add('is-valid');
+    }
+});
+
+// Preview del logo nuevo
+document.getElementById('logo').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        if (file.size > 2 * 1024 * 1024) {
+            alert('El archivo es muy grande. Máximo 2MB');
+            this.value = '';
+            return;
+        }
+        
+        // Mostrar preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            console.log('Logo cargado:', file.name);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+function confirmarEliminarLogo() {
+    if (confirm('¿Estás seguro de eliminar el logo actual?')) {
+        console.log('Eliminar logo');
+    }
+}
+
+// Highlight de cambios no guardados
+let formChanged = false;
+document.querySelector('form').addEventListener('change', function() {
+    formChanged = true;
+});
+
+window.addEventListener('beforeunload', function(e) {
+    if (formChanged) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
+document.querySelector('form').addEventListener('submit', function() {
+    formChanged = false;
+});
+</script>
+{% endblock %}

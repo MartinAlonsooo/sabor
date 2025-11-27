@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completar Perfil</title>
+    <!-- Cargar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo base para el cuerpo de la página */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        /* Estilos específicos del formulario */
+        .form-control {
+            border: 1px solid #e2e8f0;
+            padding: 0.75rem;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Tarjeta Principal del Formulario -->
+    <div class="bg-white p-8 md:p-10 rounded-xl shadow-2xl w-full max-w-md">
+        
+        <!-- Título Dinámico -->
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-2 text-center">
+            {% if creando_perfil %}
+                <i class="fas fa-user-plus text-indigo-500 mr-2"></i> Crea tu Perfil de Cliente
+            {% else %}
+                <i class="fas fa-user-edit text-indigo-500 mr-2"></i> Actualiza tu Perfil
+            {% endif %}
+        </h1>
+        <p class="text-center text-gray-600 mb-8">
+            Completa esta información para poder realizar tus pedidos y recibir entregas.
+        </p>
+
+        <!-- Mensajes de Django -->
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="p-3 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-100 text-red-700{% elif message.tags == 'success' %}bg-green-100 text-green-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Formulario del Perfil -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Renderizar los campos del formulario -->
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    <!-- Mostrar errores del campo -->
+                    {% if field.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ field.errors.as_text }}</p>
+                    {% endif %}
+                    <!-- Mostrar ayuda del campo (ej. RUT/Identificación) -->
+                    {% if field.help_text %}
+                        <p class="mt-1 text-xs text-gray-500">{{ field.help_text }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <!-- Botón de Envío -->
+            <div>
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-lg font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                    {% if creando_perfil %}
+                        Guardar Perfil
+                    {% else %}
+                        Actualizar Datos
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

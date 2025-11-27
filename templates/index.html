@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Sabores{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white; padding: 5rem 0; margin: -2rem -2rem 3rem -2rem;">
+    <div class="container text-center">
+        <h1 class="display-3 fw-bold mb-3">
+            <i class="fas fa-utensils me-3"></i>Bienvenido a Sabores
+        </h1>
+        <p class="lead mb-4">Comida casera de calidad, entregada directamente en tu oficina</p>
+        {% if not user.is_authenticated %}
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{% url 'clientes:registro_cliente' %}" class="btn btn-light btn-lg px-5">
+                <i class="fas fa-user-plus me-2"></i>Registrarse
+            </a>
+            <a href="{% url 'pedidos:catalogo_platos' %}" class="btn btn-outline-light btn-lg px-5">
+                <i class="fas fa-book-open me-2"></i>Ver Catálogo
+            </a>
+            
+        </div>
+        {% else %}
+        <a href="{% url 'pedidos:catalogo_platos' %}" class="btn btn-light btn-lg px-5">
+            <i class="fas fa-shopping-bag me-2"></i>Hacer un Pedido
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-3">¿Por qué elegir Sabores?</h2>
+        <p class="text-muted">Llevamos 10 años entregando comida de calidad</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card-custom p-4 text-center h-100">
+                <div class="mb-3">
+                    <i class="fas fa-leaf fa-3x text-success"></i>
+                </div>
+                <h4 class="fw-bold mb-3">Ingredientes Frescos</h4>
+                <p class="text-muted">Utilizamos ingredientes frescos y de calidad en todas nuestras preparaciones caseras</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card-custom p-4 text-center h-100">
+                <div class="mb-3">
+                    <i class="fas fa-truck fa-3x text-success"></i>
+                </div>
+                <h4 class="fw-bold mb-3">Entrega Rápida</h4>
+                <p class="text-muted">Entregamos tu pedido en tiempo récord, caliente y listo para disfrutar</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card-custom p-4 text-center h-100">
+                <div class="mb-3">
+                    <i class="fas fa-calendar-alt fa-3x text-success"></i>
+                </div>
+                <h4 class="fw-bold mb-3">Menú Semanal</h4>
+                <p class="text-muted">Planifica tu alimentación semanal y ahorra tiempo en tu día a día</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Popular Dishes -->
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Platos Más Populares</h2>
+            <p class="text-muted">Los favoritos de nuestros clientes</p>
+        </div>
+        <a href="{% url 'pedidos:catalogo_platos' %}" class="text-success text-decoration-none fw-bold">
+            Ver todos <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for plato in platos_populares %}
+        <div class="col-md-3">
+            <div class="card card-custom product-card">
+                <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                <div class="product-card-body">
+                    <h5 class="fw-bold mb-2">{{ plato.nombre }}</h5>
+                    <p class="text-muted small mb-2">{{ plato.descripcion|truncatewords:8 }}</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-star text-warning me-1"></i>
+                        <span class="small fw-bold">4.8</span>
+                        <span class="text-muted small ms-1">(120+)</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="product-price">${{ plato.precio }}</span>
+                        {% if user.is_authenticated %}
+                        <button class="btn btn-sm btn-primary-custom">
+                            <i class="fas fa-plus me-1"></i>Agregar
+                        </button>
+                        {% else %}
+                        <a href="{% url 'clientes:login_cliente' %}" class="btn btn-sm btn-outline-custom">
+                            Ver más
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <!-- Platos de ejemplo si no hay datos -->
+        <div class="col-md-3">
+            <div class="card card-custom product-card">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" alt="Ensalada" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                <div class="product-card-body">
+                    <h5 class="fw-bold mb-2">Ensalada César</h5>
+                    <p class="text-muted small mb-2">Fresca ensalada con pollo y aderezo</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-star text-warning me-1"></i>
+                        <span class="small fw-bold">4.8</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="product-price">$8.99</span>
+                        <a href="{% url 'clientes:login_cliente' %}" class="btn btn-sm btn-outline-custom">Ver más</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card card-custom product-card">
+                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400" alt="Pizza" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                <div class="product-card-body">
+                    <h5 class="fw-bold mb-2">Pizza Especial</h5>
+                    <p class="text-muted small mb-2">Pizza con ingredientes premium</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-star text-warning me-1"></i>
+                        <span class="small fw-bold">4.9</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="product-price">$12.99</span>
+                        <a href="{% url 'clientes:login_cliente' %}" class="btn btn-sm btn-outline-custom">Ver más</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card card-custom product-card">
+                <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400" alt="Pasta" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                <div class="product-card-body">
+                    <h5 class="fw-bold mb-2">Pasta Carbonara</h5>
+                    <p class="text-muted small mb-2">Pasta con salsa cremosa casera</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-star text-warning me-1"></i>
+                        <span class="small fw-bold">4.7</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="product-price">$10.99</span>
+                        <a href="{% url 'clientes:login_cliente' %}" class="btn btn-sm btn-outline-custom">Ver más</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card card-custom product-card">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400" alt="Hamburguesa" style="width: 100%; height: 200px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                <div class="product-card-body">
+                    <h5 class="fw-bold mb-2">Hamburguesa Deluxe</h5>
+                    <p class="text-muted small mb-2">Jugosa hamburguesa con papas</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-star text-warning me-1"></i>
+                        <span class="small fw-bold">4.9</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="product-price">$11.99</span>
+                        <a href="{% url 'clientes:login_cliente' %}" class="btn btn-sm btn-outline-custom">Ver más</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- How it Works -->
+<div class="container mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-3">¿Cómo funciona?</h2>
+        <p class="text-muted">Simple, rápido y delicioso</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-3 text-center">
+            <div class="mb-3">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                    1
+                </div>
+            </div>
+            <h5 class="fw-bold mb-2">Explora el Menú</h5>
+            <p class="text-muted small">Revisa nuestro catálogo de platos disponibles</p>
+        </div>
+        
+        <div class="col-md-3 text-center">
+            <div class="mb-3">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                    2
+                </div>
+            </div>
+            <h5 class="fw-bold mb-2">Haz tu Pedido</h5>
+            <p class="text-muted small">Selecciona tus platos favoritos y confirma</p>
+        </div>
+        
+        <div class="col-md-3 text-center">
+            <div class="mb-3">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                    3
+                </div>
+            </div>
+            <h5 class="fw-bold mb-2">Preparación</h5>
+            <p class="text-muted small">Preparamos tu comida con ingredientes frescos</p>
+        </div>
+        
+        <div class="col-md-3 text-center">
+            <div class="mb-3">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                    4
+                </div>
+            </div>
+            <h5 class="fw-bold mb-2">Entrega</h5>
+            <p class="text-muted small">Recibe tu pedido caliente en tu oficina</p>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+{% if not user.is_authenticated %}
+<div class="container mb-5">
+    <div class="card-custom p-5 text-center" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+        <h2 class="fw-bold mb-3">¿Listo para empezar?</h2>
+        <p class="text-muted mb-4">Únete a cientos de trabajadores que disfrutan de comida casera todos los días</p>
+        <a href="{% url 'clientes:registro_cliente' %}" class="btn btn-primary-custom btn-lg px-5">
+            <i class="fas fa-user-plus me-2"></i>Crear Cuenta Gratis
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

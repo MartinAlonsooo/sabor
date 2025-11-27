@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Panel Proveedor - Sabores{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Personalizado -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        /* Colores Base (Verde Sabores) */
+        :root {
+            --color-primary-green: #22c55e;
+            --color-dark-green: #16a34a;
+            --color-light-green: #f0fdf4;
+        }
+
+        /* Navbar Simple para Proveedores */
+        .navbar-proveedor {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            padding: 1rem 2rem;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--color-primary-green) !important;
+        }
+
+        .navbar-brand i {
+            margin-right: 8px;
+        }
+
+        .navbar-text {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .navbar-text i {
+            color: var(--color-primary-green);
+            margin-right: 8px;
+        }
+
+        /* Main Content */
+        .main-content-proveedor {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: calc(100vh - 76px);
+        }
+
+        /* Cards */
+        .card-custom {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        /* Buttons */
+        .btn-primary-custom {
+            background-color: var(--color-primary-green);
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            color: #fff;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: var(--color-dark-green);
+        }
+
+        .btn-outline-custom {
+            border: 2px solid var(--color-primary-green);
+            color: var(--color-primary-green);
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            background-color: transparent;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-custom:hover {
+            background-color: var(--color-primary-green);
+            color: #fff;
+        }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: none;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1.25rem;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--color-light-green);
+            color: var(--color-primary-green);
+        }
+
+        /* Utility Classes */
+        .text-success { color: var(--color-primary-green) !important; }
+        .bg-success-light { background-color: var(--color-light-green) !important; }
+
+        /* Estilos para el sidebar de opciones */
+        .sidebar-options .list-group-item {
+            border: none;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .sidebar-options .list-group-item:hover {
+            background-color: var(--color-light-green);
+            color: var(--color-primary-green);
+            padding-left: 1.5rem;
+        }
+
+        .sidebar-options .list-group-item:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-options .list-group-item i {
+            font-size: 1.1rem;
+        }
+
+        .sidebar-options .list-group-item.active {
+            background-color: var(--color-primary-green);
+            color: white;
+        }
+
+        .sidebar-options .list-group-item.active i {
+            color: white !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content-proveedor {
+                padding: 1rem;
+            }
+            
+            .navbar-proveedor {
+                padding: 1rem;
+            }
+        }
+    </style>
+    
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar Simple para Proveedores -->
+    <nav class="navbar navbar-proveedor">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'proveedores:dashboard_proveedor' %}">
+                <i class="fas fa-utensils"></i> Sabores
+            </a>
+            
+            <div class="d-flex align-items-center">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-warehouse"></i> Panel Proveedor
+                </span>
+                
+                <!-- Dropdown de Usuario -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-custom dropdown-toggle" type="button" id="dropdownProveedor" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user-circle"></i> 
+                        {{ request.user.proveedor.nombre_empresa|default:request.user.username }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownProveedor">
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-building me-2"></i> Mi Empresa
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-cog me-2"></i> Configuración
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'proveedores:logout_proveedor' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content con Sidebar -->
+    <div class="main-content-proveedor">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row">
+            <!-- Sidebar de opciones rápidas -->
+            <div class="col-lg-3 col-md-4 mb-4">
+                <div class="card card-custom sidebar-options">
+                    <div class="card-header bg-white border-bottom p-3">
+                        <h6 class="mb-0 text-dark fw-bold">
+                            <i class="fas fa-bars me-2"></i> Opciones Rápidas
+                        </h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'proveedores:ofertas_proveedor' %}" class="list-group-item list-group-item-action d-flex align-items-center py-3">
+                                <i class="fas fa-tags text-success me-3"></i>
+                                <span>Ofertas Proveedor</span>
+                            </a>
+                            <a href="{% url 'proveedores:editar_proveedor' request.user.proveedor_perfil.pk %}" class="list-group-item list-group-item-action d-flex align-items-center py-3">
+                                <i class="fas fa-edit text-primary me-3"></i>
+                                <span>Editar Mi Perfil</span>
+                            </a>
+                            <a href="{% url 'proveedores:lista_proveedores' %}" class="list-group-item list-group-item-action d-flex align-items-center py-3">
+                                <i class="fas fa-list-ul text-info me-3"></i>
+                                <span>Lista Proveedores</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido principal -->
+            <div class="col-lg-9 col-md-8">
+                {% block content %}
+                <!-- El contenido específico de cada página de proveedor va aquí -->
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

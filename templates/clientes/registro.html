@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear Cuenta - Sabores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .registro-container {
+        max-width: 600px;
+        margin: 3rem auto;
+        padding: 2rem;
+        background: var(--bg-primary);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .registro-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .registro-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0095ff;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 0.75rem;
+        background: #0095ff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-submit:hover {
+        background: #0077cc;
+        transform: translateY(-2px);
+    }
+
+    .error-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .error-list li {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        color: var(--text-secondary);
+    }
+
+    .login-link a {
+        color: #0095ff;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="registro-container">
+        <div class="registro-header">
+            <div class="registro-icon">🍽️</div>
+            <h2>Crear Cuenta</h2>
+            <p style="color: var(--text-secondary);">Únete a Sabores y disfruta de comida casera</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <!-- Datos de Usuario -->
+            <div class="form-group">
+                <label for="id_username">Nombre de Usuario *</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <ul class="error-list">
+                        {% for error in form.username.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="id_first_name">Nombre *</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <ul class="error-list">
+                                {% for error in form.first_name.errors %}
+                                <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="id_last_name">Apellido *</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <ul class="error-list">
+                                {% for error in form.last_name.errors %}
+                                <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email *</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <ul class="error-list">
+                        {% for error in form.email.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <!-- RUT -->
+            <div class="form-group">
+                <label for="id_rut">RUT/Identificación *</label>
+                {{ form.rut }}
+                {% if form.rut.errors %}
+                    <ul class="error-list">
+                        {% for error in form.rut.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <small style="color: var(--text-secondary);">Ejemplo: 12.345.678-9</small>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="form-group">
+                <label for="id_telefono">Teléfono *</label>
+                {{ form.telefono }}
+                {% if form.telefono.errors %}
+                    <ul class="error-list">
+                        {% for error in form.telefono.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <!-- Dirección -->
+            <div class="form-group">
+                <label for="id_direccion">Dirección de Entrega *</label>
+                {{ form.direccion }}
+                {% if form.direccion.errors %}
+                    <ul class="error-list">
+                        {% for error in form.direccion.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <!-- Contraseñas -->
+            <div class="form-group">
+                <label for="id_password">Contraseña *</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <ul class="error-list">
+                        {% for error in form.password.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password2">Confirmar Contraseña *</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <ul class="error-list">
+                        {% for error in form.password2.errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <form method="post" action="{% url 'clientes:registro_cliente' %}">
+            {% csrf_token %}  
+
+            <button type="submit" class="btn-submit">
+                ✨ Crear Cuenta
+            </button>
+        </form>
+
+        <div class="login-link">
+            ¿Ya tienes cuenta? <a href="{% url 'clientes:login_cliente' %}">Inicia sesión aquí</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
