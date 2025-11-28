@@ -105,3 +105,5 @@ class ProveedorRegistro(models.Model):
     
     def __str__(self):
         return f"Solicitud de {self.nombre_empresa}"
+
+        

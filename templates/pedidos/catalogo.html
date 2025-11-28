@@ -1,6 +1,7 @@
+<!-- pedidos/templates/pedidos/catalogo.html -->
 {% extends 'base.html' %}
 
-{% block title %}Catálogo de Productos - Club Almacén{% endblock %}
+{% block title %}Catálogo de Productos - Sabores{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -66,10 +67,13 @@
         font-weight: 600;
         cursor: pointer;
         transition: background 0.2s;
+        text-decoration: none;
+        display: inline-block;
     }
 
     .btn-search:hover {
         background: #0077cc;
+        color: white;
     }
 
     .filters {
@@ -88,49 +92,6 @@
         cursor: pointer;
     }
 
-    /* Categorías */
-    .categories-section {
-        margin-bottom: 2rem;
-    }
-
-    .categories-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 1rem;
-    }
-
-    .category-card {
-        background: var(--bg-primary);
-        padding: 1.5rem;
-        border-radius: 12px;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.2s;
-        box-shadow: var(--shadow);
-        border: 2px solid transparent;
-    }
-
-    .category-card:hover {
-        transform: translateY(-4px);
-        border-color: var(--accent-color);
-        box-shadow: 0 4px 12px rgba(0,149,255,0.2);
-    }
-
-    .category-card.active {
-        border-color: var(--accent-color);
-        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-    }
-
-    .category-icon {
-        font-size: 2.5rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .category-name {
-        font-weight: 600;
-        color: var(--text-primary);
-    }
-
     /* Grid de Productos */
     .productos-grid {
         display: grid;
@@ -146,6 +107,9 @@
         box-shadow: var(--shadow);
         transition: all 0.3s;
         cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
     }
 
     .producto-card:hover {
@@ -179,22 +143,30 @@
         position: absolute;
         top: 0.75rem;
         right: 0.75rem;
-        background: #ff4757;
+        background: #28a745;
         color: white;
         padding: 0.3rem 0.8rem;
         border-radius: 20px;
         font-size: 0.75rem;
         font-weight: 700;
+        z-index: 10;
+    }
+
+    .categoria-badge {
+        position: absolute;
+        bottom: 0.75rem;
+        left: 0.75rem;
+        background: rgba(255, 255, 255, 0.9);
+        color: #333;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        z-index: 10;
     }
 
     .producto-content {
         padding: 1.25rem;
-    }
-
-    .producto-proveedor {
-        color: var(--text-secondary);
-        font-size: 0.8rem;
-        margin-bottom: 0.5rem;
     }
 
     .producto-nombre {
@@ -229,7 +201,7 @@
         color: var(--accent-color);
     }
 
-    .btn-agregar {
+    .btn-ver {
         background: var(--accent-color);
         color: white;
         padding: 0.6rem 1.2rem;
@@ -238,45 +210,11 @@
         font-weight: 600;
         cursor: pointer;
         transition: background 0.2s;
+        text-decoration: none;
     }
 
-    .btn-agregar:hover {
+    .btn-ver:hover {
         background: #0077cc;
-    }
-
-    /* Carrito flotante */
-    .carrito-flotante {
-        position: fixed;
-        bottom: 2rem;
-        right: 2rem;
-        background: var(--accent-color);
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 50px;
-        box-shadow: 0 4px 20px rgba(0,149,255,0.4);
-        cursor: pointer;
-        transition: all 0.3s;
-        z-index: 999;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .carrito-flotante:hover {
-        transform: scale(1.1);
-        box-shadow: 0 6px 25px rgba(0,149,255,0.6);
-    }
-
-    .carrito-badge {
-        background: #ff4757;
-        border-radius: 50%;
-        width: 24px;
-        height: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 0.85rem;
     }
 
     /* Estado vacío */
@@ -310,17 +248,8 @@
             grid-template-columns: 1fr;
         }
 
-        .categories-grid {
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-        }
-
         .search-bar {
             flex-direction: column;
-        }
-
-        .carrito-flotante {
-            bottom: 1rem;
-            right: 1rem;
         }
     }
 </style>
@@ -332,259 +261,101 @@
         <!-- Header -->
         <div class="page-header">
             <h1 class="page-title">🛒 Catálogo de Productos</h1>
-            <p class="page-subtitle">Descubre los mejores productos de nuestros proveedores</p>
+            <p class="page-subtitle">Descubre los mejores productos disponibles</p>
         </div>
 
         <!-- Búsqueda y Filtros -->
-        <div class="search-section">
-            <div class="search-bar">
-                <input type="text" class="search-input" placeholder="🔍 Buscar productos..." id="searchInput">
-                <button class="btn-search">Buscar</button>
-            </div>
-            <div class="filters">
-                <select class="filter-select" id="categoriaFilter">
-                    <option value="">Todas las categorías</option>
-                    <option value="abarrotes">🏪 Abarrotes</option>
-                    <option value="bebidas">🥤 Bebidas</option>
-                    <option value="limpieza">🧹 Limpieza</option>
-                    <option value="panaderia">🥖 Panadería</option>
-                    <option value="lacteos">🥛 Lácteos</option>
-                </select>
-                <select class="filter-select" id="precioFilter">
-                    <option value="">Todos los precios</option>
-                    <option value="bajo">💵 Menos de $5.000</option>
-                    <option value="medio">💰 $5.000 - $15.000</option>
-                    <option value="alto">💎 Más de $15.000</option>
-                </select>
-                <select class="filter-select" id="ordenFilter">
-                    <option value="">Ordenar por</option>
-                    <option value="precio-asc">Precio: Menor a Mayor</option>
-                    <option value="precio-desc">Precio: Mayor a Menor</option>
-                    <option value="nombre">Nombre A-Z</option>
-                    <option value="popular">Más Popular</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- Categorías Rápidas -->
-        <div class="categories-section">
-            <div class="categories-grid">
-                <div class="category-card active" onclick="filterByCategory('all')">
-                    <div class="category-icon">🌟</div>
-                    <div class="category-name">Todos</div>
+        <form method="get" action="{% url 'pedidos:catalogo_platos' %}">
+            <div class="search-section">
+                <div class="search-bar">
+                    <input 
+                        type="text" 
+                        name="busqueda" 
+                        class="search-input" 
+                        placeholder="🔍 Buscar productos..." 
+                        value="{{ request.GET.busqueda }}"
+                    >
+                    <button type="submit" class="btn-search">Buscar</button>
                 </div>
-                <div class="category-card" onclick="filterByCategory('abarrotes')">
-                    <div class="category-icon">🏪</div>
-                    <div class="category-name">Abarrotes</div>
-                </div>
-                <div class="category-card" onclick="filterByCategory('bebidas')">
-                    <div class="category-icon">🥤</div>
-                    <div class="category-name">Bebidas</div>
-                </div>
-                <div class="category-card" onclick="filterByCategory('limpieza')">
-                    <div class="category-icon">🧹</div>
-                    <div class="category-name">Limpieza</div>
-                </div>
-                <div class="category-card" onclick="filterByCategory('panaderia')">
-                    <div class="category-icon">🥖</div>
-                    <div class="category-name">Panadería</div>
-                </div>
-                <div class="category-card" onclick="filterByCategory('lacteos')">
-                    <div class="category-icon">🥛</div>
-                    <div class="category-name">Lácteos</div>
+                <div class="filters">
+                    <!-- ✅ Filtro de Categorías -->
+                    <select name="categoria" class="filter-select" onchange="this.form.submit()">
+                        <option value="">Todas las categorías</option>
+                        {% for value, label in categorias %}
+                            <option value="{{ value }}" {% if request.GET.categoria == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    
+                    <!-- Filtro de Precio -->
+                    <select name="precio" class="filter-select" onchange="this.form.submit()">
+                        <option value="">Todos los precios</option>
+                        <option value="bajo" {% if request.GET.precio == 'bajo' %}selected{% endif %}>💵 Menos de $5.000</option>
+                        <option value="medio" {% if request.GET.precio == 'medio' %}selected{% endif %}>💰 $5.000 - $15.000</option>
+                        <option value="alto" {% if request.GET.precio == 'alto' %}selected{% endif %}>💎 Más de $15.000</option>
+                    </select>
+                    
+                    <!-- Ordenar -->
+                    <select name="orden" class="filter-select" onchange="this.form.submit()">
+                        <option value="">Ordenar por</option>
+                        <option value="precio-asc" {% if request.GET.orden == 'precio-asc' %}selected{% endif %}>Precio: Menor a Mayor</option>
+                        <option value="precio-desc" {% if request.GET.orden == 'precio-desc' %}selected{% endif %}>Precio: Mayor a Menor</option>
+                        <option value="nombre" {% if request.GET.orden == 'nombre' %}selected{% endif %}>Nombre A-Z</option>
+                    </select>
+                    
+                    <a href="{% url 'pedidos:catalogo_platos' %}" class="btn-search">
+                        Limpiar Filtros
+                    </a>
                 </div>
             </div>
-        </div>
+        </form>
 
         <!-- Grid de Productos -->
-        <div class="productos-grid" id="productosGrid">
-            <!-- Producto 1 -->
-            <div class="producto-card" data-categoria="abarrotes">
+        {% if platos %}
+        <div class="productos-grid">
+            {% for plato in platos %}
+            <a href="{% url 'pedidos:crear_pedido' %}?plato={{ plato.id }}" class="producto-card">
                 <div class="producto-imagen">
-                    <span class="placeholder">🛒</span>
-                    <span class="producto-badge">NUEVO</span>
+                    <!-- ✅ Mostrar imagen real o placeholder -->
+                    {% if plato.imagen %}
+                        <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}">
+                    {% else %}
+                        <span class="placeholder">🍽️</span>
+                    {% endif %}
+                    
+                    <!-- Badge de disponibilidad -->
+                    {% if plato.disponible_hoy %}
+                    <span class="producto-badge">DISPONIBLE</span>
+                    {% endif %}
+                    
+                    <!-- ✅ Badge de categoría -->
+                    <span class="categoria-badge">{{ plato.get_categoria_display }}</span>
                 </div>
                 <div class="producto-content">
-                    <div class="producto-proveedor">Proveedor: Distribuidora Central</div>
-                    <h3 class="producto-nombre">Arroz Grado 1 - 5kg</h3>
-                    <p class="producto-descripcion">Arroz de primera calidad, ideal para tu negocio</p>
+                    <h3 class="producto-nombre">{{ plato.nombre }}</h3>
+                    <p class="producto-descripcion">
+                        {{ plato.descripcion|default:"Producto de calidad premium" }}
+                    </p>
                     <div class="producto-footer">
-                        <div class="producto-precio">$8.990</div>
-                        <button class="btn-agregar" onclick="agregarAlCarrito(1)">+ Agregar</button>
+                        <div class="producto-precio">${{ plato.precio|floatformat:0 }}</div>
+                        <span class="btn-ver">Ver Detalle →</span>
                     </div>
                 </div>
-            </div>
-
-            <!-- Producto 2 -->
-            <div class="producto-card" data-categoria="bebidas">
-                <div class="producto-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
-                    <span class="placeholder">🥤</span>
-                </div>
-                <div class="producto-content">
-                    <div class="producto-proveedor">Proveedor: Bebidas del Sur</div>
-                    <h3 class="producto-nombre">Gaseosa 2L - Pack x12</h3>
-                    <p class="producto-descripcion">Variedad de sabores disponibles</p>
-                    <div class="producto-footer">
-                        <div class="producto-precio">$12.500</div>
-                        <button class="btn-agregar" onclick="agregarAlCarrito(2)">+ Agregar</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 3 -->
-            <div class="producto-card" data-categoria="limpieza">
-                <div class="producto-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                    <span class="placeholder">🧹</span>
-                    <span class="producto-badge">OFERTA</span>
-                </div>
-                <div class="producto-content">
-                    <div class="producto-proveedor">Proveedor: Limpieza Total</div>
-                    <h3 class="producto-nombre">Detergente Industrial 5L</h3>
-                    <p class="producto-descripcion">Alto poder de limpieza, rendimiento garantizado</p>
-                    <div class="producto-footer">
-                        <div class="producto-precio">$6.990</div>
-                        <button class="btn-agregar" onclick="agregarAlCarrito(3)">+ Agregar</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 4 -->
-            <div class="producto-card" data-categoria="panaderia">
-                <div class="producto-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                    <span class="placeholder">🥖</span>
-                </div>
-                <div class="producto-content">
-                    <div class="producto-proveedor">Proveedor: Panadería La Espiga</div>
-                    <h3 class="producto-nombre">Harina 0000 - 25kg</h3>
-                    <p class="producto-descripcion">Ideal para panadería y pastelería profesional</p>
-                    <div class="producto-footer">
-                        <div class="producto-precio">$15.900</div>
-                        <button class="btn-agregar" onclick="agregarAlCarrito(4)">+ Agregar</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 5 -->
-            <div class="producto-card" data-categoria="lacteos">
-                <div class="producto-imagen" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
-                    <span class="placeholder">🥛</span>
-                </div>
-                <div class="producto-content">
-                    <div class="producto-proveedor">Proveedor: Lácteos del Sur</div>
-                    <h3 class="producto-nombre">Leche Entera - Caja x12</h3>
-                    <p class="producto-descripcion">Leche fresca y de calidad premium</p>
-                    <div class="producto-footer">
-                        <div class="producto-precio">$9.990</div>
-                        <button class="btn-agregar" onclick="agregarAlCarrito(5)">+ Agregar</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 6 -->
-            <div class="producto-card" data-categoria="abarrotes">
-                <div class="producto-imagen">
-                    <span class="placeholder">🍝</span>
-                </div>
-                <div class="producto-content">
-                    <div class="producto-proveedor">Proveedor: Distribuidora Central</div>
-                    <h3 class="producto-nombre">Fideos Variados - Pack x20</h3>
-                    <p class="producto-descripcion">Diferentes tipos de pasta, calidad garantizada</p>
-                    <div class="producto-footer">
-                        <div class="producto-precio">$11.900</div>
-                        <button class="btn-agregar" onclick="agregarAlCarrito(6)">+ Agregar</button>
-                    </div>
-                </div>
-            </div>
+            </a>
+            {% endfor %}
         </div>
-
-        <!-- Estado Vacío (oculto por defecto) -->
-        <div class="empty-state" id="emptyState" style="display: none;">
+        {% else %}
+        <!-- Estado Vacío -->
+        <div class="empty-state">
             <div class="empty-state-icon">🔍</div>
             <h3>No se encontraron productos</h3>
             <p>Intenta con otros filtros o términos de búsqueda</p>
+            <a href="{% url 'pedidos:catalogo_platos' %}" class="btn-search" style="display: inline-block; margin-top: 1rem;">
+                Ver Todos los Productos
+            </a>
         </div>
+        {% endif %}
     </div>
 </div>
-
-<!-- Carrito Flotante -->
-<div class="carrito-flotante" onclick="irAlCarrito()">
-    <span>🛒</span>
-    <span>Carrito</span>
-    <div class="carrito-badge" id="cartCount">0</div>
-</div>
-
-<script>
-    let carrito = [];
-
-    // Agregar al carrito
-    function agregarAlCarrito(productoId) {
-        carrito.push(productoId);
-        actualizarCarrito();
-        
-        // Animación de confirmación
-        mostrarNotificacion('✓ Producto agregado al carrito');
-    }
-
-    // Actualizar contador del carrito
-    function actualizarCarrito() {
-        document.getElementById('cartCount').textContent = carrito.length;
-    }
-
-    // Ir al carrito
-    function irAlCarrito() {
-        if (carrito.length > 0) {
-            alert(`Tienes ${carrito.length} productos en el carrito.\n\n(Funcionalidad de carrito en desarrollo)`);
-        } else {
-            alert('Tu carrito está vacío');
-        }
-    }
-
-    // Filtrar por categoría
-    function filterByCategory(categoria) {
-        const productos = document.querySelectorAll('.producto-card');
-        const cards = document.querySelectorAll('.category-card');
-        
-        // Actualizar estado activo
-        cards.forEach(card => card.classList.remove('active'));
-        event.target.closest('.category-card').classList.add('active');
-        
-        let visibles = 0;
-        productos.forEach(producto => {
-            if (categoria === 'all' || producto.dataset.categoria === categoria) {
-                producto.style.display = 'block';
-                visibles++;
-            } else {
-                producto.style.display = 'none';
-            }
-        });
-        
-        // Mostrar estado vacío si no hay productos
-        document.getElementById('emptyState').style.display = visibles === 0 ? 'block' : 'none';
-        document.getElementById('productosGrid').style.display = visibles === 0 ? 'none' : 'grid';
-    }
-
-    // Notificación temporal
-    function mostrarNotificacion(mensaje) {
-        const notif = document.createElement('div');
-        notif.style.cssText = `
-            position: fixed;
-            top: 2rem;
-            right: 2rem;
-            background: #28a745;
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            z-index: 9999;
-            animation: slideIn 0.3s ease;
-        `;
-        notif.textContent = mensaje;
-        document.body.appendChild(notif);
-        
-        setTimeout(() => {
-            notif.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notif.remove(), 300);
-        }, 2000);
-    }
-</script>
 {% endblock %}

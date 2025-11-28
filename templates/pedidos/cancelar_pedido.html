@@ -1,0 +1,359 @@
+<!-- pedidos/templates/pedidos/cancelar_pedido.html -->
+{% extends 'base.html' %}
+
+{% block title %}Cancelar Pedido #{{ pedido.id }} - Sabores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cancelar-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 0;
+    }
+
+    .warning-header {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(239,68,68,0.3);
+        margin-bottom: 2rem;
+        color: white;
+        text-align: center;
+    }
+
+    .warning-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .warning-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .warning-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .pedido-info-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .info-section-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .info-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .info-value {
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .alert-warning-custom {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+
+    .alert-warning-custom h5 {
+        color: #856404;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .alert-warning-custom ul {
+        color: #856404;
+        margin-bottom: 0;
+        padding-left: 1.5rem;
+    }
+
+    .form-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(0,149,255,0.1);
+    }
+
+    .form-help {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-cancelar {
+        flex: 1;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+        .warning-title {
+            font-size: 1.5rem;
+        }
+
+        .button-group {
+            flex-direction: column-reverse;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="cancelar-container">
+        <!-- Header de Advertencia -->
+        <div class="warning-header">
+            <div class="warning-icon">⚠️</div>
+            <h1 class="warning-title">Cancelar Pedido</h1>
+            <p class="warning-subtitle">Esta acción no se puede deshacer</p>
+        </div>
+
+        <!-- Información del Pedido -->
+        <div class="pedido-info-card">
+            <h2 class="info-section-title">
+                <i class="fas fa-info-circle"></i>
+                Información del Pedido
+            </h2>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Número de Pedido</span>
+                    <span class="info-value">#{{ pedido.id }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Fecha</span>
+                    <span class="info-value">{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Total</span>
+                    <span class="info-value" style="color: var(--primary-color);">
+                        ${{ pedido.total|floatformat:0 }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Estado Actual</span>
+                    <span class="info-value">
+                        <span class="badge bg-warning text-dark">
+                            {{ pedido.get_estado_display }}
+                        </span>
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Tipo de Entrega</span>
+                    <span class="info-value">{{ pedido.get_tipo_entrega_display }}</span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Método de Pago</span>
+                    <span class="info-value">{{ pedido.get_metodo_pago_display }}</span>
+                </div>
+            </div>
+
+            {% if pedido.direccion_entrega %}
+            <div class="info-item mt-3">
+                <span class="info-label">Dirección de Entrega</span>
+                <span class="info-value">{{ pedido.direccion_entrega }}, {{ pedido.comuna }}, {{ pedido.region }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Advertencia -->
+        <div class="alert-warning-custom">
+            <h5>
+                <i class="fas fa-exclamation-triangle"></i>
+                Antes de cancelar, ten en cuenta:
+            </h5>
+            <ul>
+                <li>No podrás revertir esta acción</li>
+                <li>Si pagaste con saldo, el monto NO será reembolsado automáticamente</li>
+                <li>El pedido quedará marcado como "Cancelado"</li>
+                <li>Deberás contactar con soporte para reembolsos</li>
+            </ul>
+        </div>
+
+        <!-- Formulario de Cancelación -->
+        <div class="form-card">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label for="motivo" class="form-label">
+                        <i class="fas fa-comment"></i>
+                        Motivo de la Cancelación
+                    </label>
+                    <textarea 
+                        name="motivo" 
+                        id="motivo" 
+                        rows="4" 
+                        class="form-control" 
+                        placeholder="Por favor, cuéntanos por qué deseas cancelar este pedido..."
+                        required
+                    ></textarea>
+                    <div class="form-help">
+                        Este motivo nos ayudará a mejorar nuestro servicio
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-cancelar btn-danger">
+                        <i class="fas fa-times-circle"></i>
+                        Confirmar Cancelación
+                    </button>
+                    <a href="{% url 'pedidos:detalle_pedido' pedido.id %}" class="btn-cancelar btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Volver al Pedido
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Información Adicional -->
+        <div class="text-center mt-4">
+            <p class="text-muted">
+                <i class="fas fa-info-circle"></i>
+                ¿Necesitas ayuda? 
+                <a href="mailto:soporte@sabores.cl" style="color: var(--accent-color);">
+                    Contacta con Soporte
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Confirmación adicional al enviar
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const motivo = document.getElementById('motivo').value.trim();
+        
+        if (motivo.length < 10) {
+            e.preventDefault();
+            alert('⚠️ Por favor, proporciona un motivo más detallado (mínimo 10 caracteres)');
+            return;
+        }
+        
+        const confirmar = confirm(
+            '⚠️ ¿Estás completamente seguro de que deseas cancelar este pedido?\n\n' +
+            'Esta acción no se puede deshacer.'
+        );
+        
+        if (!confirmar) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

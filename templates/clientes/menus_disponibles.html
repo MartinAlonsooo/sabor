@@ -1,0 +1,427 @@
+<!-- clientes/templates/clientes/menus_disponibles.html -->
+{% extends 'base.html' %}
+
+{% block title %}Menús Semanales Disponibles - Sabores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .menus-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Header */
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 3rem 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+        color: white;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+
+    /* Grid de Menús */
+    .menus-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .menu-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .menu-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    }
+
+    .menu-imagen {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .menu-imagen img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .menu-placeholder {
+        font-size: 5rem;
+        color: white;
+    }
+
+    .menu-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255,255,255,0.95);
+        color: #667eea;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .menu-badge.tomado {
+        background: #22c55e;
+        color: white;
+    }
+
+    .menu-content {
+        padding: 1.5rem;
+    }
+
+    .menu-nombre {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+    }
+
+    .menu-descripcion {
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .menu-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .info-icon {
+        font-size: 1.1rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    .menu-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-color);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .menu-precio {
+        text-align: center;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+    }
+
+    .precio-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin-bottom: 0.25rem;
+    }
+
+    .precio-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+
+    .menu-acciones {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-menu {
+        flex: 1;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .btn-ver {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-ver:hover {
+        background: var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .btn-tomar {
+        background: var(--accent-color);
+        color: white;
+    }
+
+    .btn-tomar:hover {
+        background: #0077cc;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-tomar.tomado {
+        background: #6c757d;
+        cursor: not-allowed;
+    }
+
+    .btn-tomar.tomado:hover {
+        transform: none;
+    }
+
+    /* Estado Vacío */
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .empty-icon {
+        font-size: 6rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.3;
+    }
+
+    .empty-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-text {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Info Banner */
+    .info-banner {
+        background: #e0f2fe;
+        border-left: 4px solid #0284c7;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+
+    .info-banner h4 {
+        color: #075985;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-banner p {
+        color: #0c4a6e;
+        margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .menus-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .menu-acciones {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="menus-container">
+        <!-- Header -->
+        <div class="page-header">
+            <h1 class="page-title">🗓️ Menús Semanales Disponibles</h1>
+            <p class="page-subtitle">Elige el menú perfecto para tu semana y ahorra tiempo</p>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="info-banner">
+            <h4>
+                <i class="fas fa-info-circle"></i>
+                ¿Cómo funciona?
+            </h4>
+            <p>
+                Selecciona uno de nuestros menús semanales pre-armados con los mejores productos. 
+                Al tomar un menú, se generará automáticamente tu pedido completo para la semana.
+            </p>
+        </div>
+
+        <!-- Grid de Menús -->
+        {% if menus_disponibles %}
+        <div class="menus-grid">
+            {% for menu in menus_disponibles %}
+            <div class="menu-card">
+                <!-- Imagen -->
+                <div class="menu-imagen">
+                    {% if menu.imagen %}
+                        <img src="{{ menu.imagen.url }}" alt="{{ menu.nombre }}">
+                    {% else %}
+                        <span class="menu-placeholder">🍽️</span>
+                    {% endif %}
+                    
+                    {% if menu.id in menus_tomados %}
+                        <span class="menu-badge tomado">✓ Ya Tomado</span>
+                    {% else %}
+                        <span class="menu-badge">Disponible</span>
+                    {% endif %}
+                </div>
+
+                <!-- Contenido -->
+                <div class="menu-content">
+                    <h3 class="menu-nombre">{{ menu.nombre }}</h3>
+                    
+                    {% if menu.descripcion %}
+                    <p class="menu-descripcion">{{ menu.descripcion }}</p>
+                    {% endif %}
+
+                    <!-- Información del Menú -->
+                    <div class="menu-info">
+                        <div class="info-item">
+                            <span class="info-icon">📅</span>
+                            <span>{{ menu.fecha_inicio|date:"d/m/Y" }} - {{ menu.fecha_fin|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-icon">🍽️</span>
+                            <span>{{ menu.detalles.count }} platos incluidos</span>
+                        </div>
+                        {% if menu.dias_restantes > 0 %}
+                        <div class="info-item">
+                            <span class="info-icon">⏰</span>
+                            <span>Válido por {{ menu.dias_restantes }} día{{ menu.dias_restantes|pluralize }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Precio -->
+                    <div class="menu-precio">
+                        <div class="precio-label">Precio Total Semana</div>
+                        <div class="precio-value">${{ menu.precio_total|floatformat:0 }}</div>
+                    </div>
+
+                    <!-- Acciones -->
+                    <div class="menu-acciones">
+                        <a href="{% url 'clientes:detalle_menu' menu.id %}" class="btn-menu btn-ver">
+                            <i class="fas fa-eye"></i>
+                            Ver Detalle
+                        </a>
+                        
+                        {% if menu.id in menus_tomados %}
+                            <button class="btn-menu btn-tomar tomado" disabled>
+                                <i class="fas fa-check"></i>
+                                Ya Tomado
+                            </button>
+                        {% else %}
+                            <a href="{% url 'clientes:tomar_menu' menu.id %}" class="btn-menu btn-tomar">
+                                <i class="fas fa-shopping-cart"></i>
+                                Tomar Menú
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Estado Vacío -->
+        <div class="empty-state">
+            <div class="empty-icon">🗓️</div>
+            <h2 class="empty-title">No hay menús disponibles</h2>
+            <p class="empty-text">
+                Por el momento no hay menús semanales disponibles.<br>
+                Vuelve pronto para ver las nuevas opciones.
+            </p>
+            <a href="{% url 'clientes:dashboard_cliente' %}" class="btn-menu btn-tomar" style="max-width: 300px; margin: 0 auto;">
+                <i class="fas fa-arrow-left"></i>
+                Volver al Dashboard
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Botón Volver -->
+        <div class="text-center mt-4">
+            <a href="{% url 'clientes:dashboard_cliente' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

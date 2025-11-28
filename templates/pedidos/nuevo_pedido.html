@@ -475,15 +475,15 @@
     <div class="pedido-container">
         <!-- Progress Steps -->
         <div class="steps-progress">
-            <div class="step active">
+            <div class="step active" id="stepIndicator1">
                 <div class="step-circle">1</div>
                 <div class="step-label">Seleccionar Productos</div>
             </div>
-            <div class="step">
+            <div class="step" id="stepIndicator2">
                 <div class="step-circle">2</div>
                 <div class="step-label">Información de Entrega</div>
             </div>
-            <div class="step">
+            <div class="step" id="stepIndicator3">
                 <div class="step-circle">3</div>
                 <div class="step-label">Confirmar Pedido</div>
             </div>
@@ -498,65 +498,73 @@
                     <p class="section-subtitle">Elige los productos que deseas agregar a tu pedido</p>
 
                     <div class="productos-grid">
-                        <!-- Producto 1 -->
-                        <div class="producto-mini" onclick="toggleProducto(1, 'Arroz Premium 5kg', 8990)">
-                            <div class="check-icon">✓</div>
-                            <div class="producto-mini-imagen">
-                                <span>🍚</span>
+                        {% if platos_disponibles %}
+                            {% for plato in platos_disponibles %}
+                            <div class="producto-mini" onclick="toggleProducto({{ plato.id }}, '{{ plato.nombre }}', {{ plato.precio }})">
+                                <div class="check-icon">✓</div>
+                                <div class="producto-mini-imagen">
+                                    <span>{{ plato.emoji|default:"🍽️" }}</span>
+                                </div>
+                                <div class="producto-mini-nombre">{{ plato.nombre }}</div>
+                                <div class="producto-mini-precio">${{ plato.precio|floatformat:0 }}</div>
                             </div>
-                            <div class="producto-mini-nombre">Arroz Premium Grado 1 - 5kg</div>
-                            <div class="producto-mini-precio">$8.990</div>
-                        </div>
+                            {% endfor %}
+                        {% else %}
+                            <!-- Productos de ejemplo si no hay en la BD -->
+                            <div class="producto-mini" onclick="toggleProducto(1, 'Arroz Premium 5kg', 8990)">
+                                <div class="check-icon">✓</div>
+                                <div class="producto-mini-imagen">
+                                    <span>🍚</span>
+                                </div>
+                                <div class="producto-mini-nombre">Arroz Premium Grado 1 - 5kg</div>
+                                <div class="producto-mini-precio">$8.990</div>
+                            </div>
 
-                        <!-- Producto 2 -->
-                        <div class="producto-mini" onclick="toggleProducto(2, 'Gaseosa Pack x12', 12500)">
-                            <div class="check-icon">✓</div>
-                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
-                                <span>🥤</span>
+                            <div class="producto-mini" onclick="toggleProducto(2, 'Gaseosa Pack x12', 12500)">
+                                <div class="check-icon">✓</div>
+                                <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
+                                    <span>🥤</span>
+                                </div>
+                                <div class="producto-mini-nombre">Gaseosa 2L - Pack x12</div>
+                                <div class="producto-mini-precio">$12.500</div>
                             </div>
-                            <div class="producto-mini-nombre">Gaseosa 2L - Pack x12</div>
-                            <div class="producto-mini-precio">$12.500</div>
-                        </div>
 
-                        <!-- Producto 3 -->
-                        <div class="producto-mini" onclick="toggleProducto(3, 'Detergente 5L', 6990)">
-                            <div class="check-icon">✓</div>
-                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                                <span>🧹</span>
+                            <div class="producto-mini" onclick="toggleProducto(3, 'Detergente 5L', 6990)">
+                                <div class="check-icon">✓</div>
+                                <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                    <span>🧹</span>
+                                </div>
+                                <div class="producto-mini-nombre">Detergente Industrial 5L</div>
+                                <div class="producto-mini-precio">$6.990</div>
                             </div>
-                            <div class="producto-mini-nombre">Detergente Industrial 5L</div>
-                            <div class="producto-mini-precio">$6.990</div>
-                        </div>
 
-                        <!-- Producto 4 -->
-                        <div class="producto-mini" onclick="toggleProducto(4, 'Harina 25kg', 15900)">
-                            <div class="check-icon">✓</div>
-                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                                <span>🥖</span>
+                            <div class="producto-mini" onclick="toggleProducto(4, 'Harina 25kg', 15900)">
+                                <div class="check-icon">✓</div>
+                                <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <span>🥖</span>
+                                </div>
+                                <div class="producto-mini-nombre">Harina 0000 - 25kg</div>
+                                <div class="producto-mini-precio">$15.900</div>
                             </div>
-                            <div class="producto-mini-nombre">Harina 0000 - 25kg</div>
-                            <div class="producto-mini-precio">$15.900</div>
-                        </div>
 
-                        <!-- Producto 5 -->
-                        <div class="producto-mini" onclick="toggleProducto(5, 'Leche Caja x12', 9990)">
-                            <div class="check-icon">✓</div>
-                            <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
-                                <span>🥛</span>
+                            <div class="producto-mini" onclick="toggleProducto(5, 'Leche Caja x12', 9990)">
+                                <div class="check-icon">✓</div>
+                                <div class="producto-mini-imagen" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                                    <span>🥛</span>
+                                </div>
+                                <div class="producto-mini-nombre">Leche Entera - Caja x12</div>
+                                <div class="producto-mini-precio">$9.990</div>
                             </div>
-                            <div class="producto-mini-nombre">Leche Entera - Caja x12</div>
-                            <div class="producto-mini-precio">$9.990</div>
-                        </div>
 
-                        <!-- Producto 6 -->
-                        <div class="producto-mini" onclick="toggleProducto(6, 'Fideos Pack x20', 11900)">
-                            <div class="check-icon">✓</div>
-                            <div class="producto-mini-imagen">
-                                <span>🍝</span>
+                            <div class="producto-mini" onclick="toggleProducto(6, 'Fideos Pack x20', 11900)">
+                                <div class="check-icon">✓</div>
+                                <div class="producto-mini-imagen">
+                                    <span>🍝</span>
+                                </div>
+                                <div class="producto-mini-nombre">Fideos Variados - Pack x20</div>
+                                <div class="producto-mini-precio">$11.900</div>
                             </div>
-                            <div class="producto-mini-nombre">Fideos Variados - Pack x20</div>
-                            <div class="producto-mini-precio">$11.900</div>
-                        </div>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -566,6 +574,8 @@
                     <p class="section-subtitle">Completa los datos para la entrega de tu pedido</p>
 
                     <form id="formEntrega">
+                        {% csrf_token %}
+                        
                         <!-- Tipo de Entrega -->
                         <div class="form-group">
                             <label class="form-label">Tipo de Entrega *</label>
@@ -590,28 +600,33 @@
                         <!-- Dirección -->
                         <div class="form-group" id="direccionGroup">
                             <label class="form-label">Dirección de Entrega *</label>
-                            <input type="text" class="form-control" placeholder="Ej: Av. Principal 1234" required>
+                            <input type="text" name="direccion_entrega" class="form-control" placeholder="Ej: Av. Principal 1234" value="{{ cliente.direccion }}" required>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label">Comuna *</label>
-                                <select class="form-control" required>
+                                <select name="comuna" class="form-control" required>
                                     <option value="">Seleccionar...</option>
                                     <option>Santiago</option>
                                     <option>Providencia</option>
                                     <option>Las Condes</option>
                                     <option>Maipú</option>
                                     <option>La Florida</option>
+                                    <option>Ñuñoa</option>
+                                    <option>San Miguel</option>
+                                    <option>La Reina</option>
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Región *</label>
-                                <select class="form-control" required>
+                                <select name="region" class="form-control" required>
                                     <option value="">Seleccionar...</option>
                                     <option>Región Metropolitana</option>
                                     <option>Valparaíso</option>
                                     <option>Biobío</option>
+                                    <option>Maule</option>
+                                    <option>O'Higgins</option>
                                 </select>
                             </div>
                         </div>
@@ -620,11 +635,11 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label">Fecha de Entrega *</label>
-                                <input type="date" class="form-control" required>
+                                <input type="date" name="fecha_entrega" class="form-control" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Hora Preferida *</label>
-                                <select class="form-control" required>
+                                <select name="hora_entrega" class="form-control" required>
                                     <option value="">Seleccionar...</option>
                                     <option>09:00 - 12:00</option>
                                     <option>12:00 - 15:00</option>
@@ -637,25 +652,25 @@
                         <!-- Referencia -->
                         <div class="form-group">
                             <label class="form-label">Referencia (opcional)</label>
-                            <textarea class="form-control" placeholder="Ej: Casa azul, portón blanco, timbre 101"></textarea>
+                            <textarea name="referencia" class="form-control" placeholder="Ej: Casa azul, portón blanco, timbre 101"></textarea>
                         </div>
 
                         <!-- Método de Pago -->
                         <div class="form-group">
                             <label class="form-label">Método de Pago *</label>
-                            <select class="form-control" required>
+                            <select name="metodo_pago" class="form-control" required>
                                 <option value="">Seleccionar...</option>
-                                <option>💵 Efectivo</option>
-                                <option>💳 Tarjeta de Crédito</option>
-                                <option>🏦 Transferencia</option>
-                                <option>💰 Cuenta de Cliente</option>
+                                <option value="efectivo">💵 Efectivo</option>
+                                <option value="tarjeta">💳 Tarjeta de Crédito</option>
+                                <option value="transferencia">🏦 Transferencia</option>
+                                <option value="cuenta">💰 Cuenta de Cliente</option>
                             </select>
                         </div>
 
                         <!-- Observaciones -->
                         <div class="form-group">
                             <label class="form-label">Observaciones (opcional)</label>
-                            <textarea class="form-control" placeholder="Agrega cualquier comentario adicional sobre tu pedido"></textarea>
+                            <textarea name="observaciones" class="form-control" placeholder="Agrega cualquier comentario adicional sobre tu pedido"></textarea>
                         </div>
                     </form>
                 </div>
@@ -695,7 +710,7 @@
                     <button class="btn-finalizar" id="btnContinuar" onclick="continuarPaso()" disabled>
                         Continuar →
                     </button>
-                    <button class="btn-cancelar" onclick="window.history.back()">
+                    <button class="btn-cancelar" onclick="window.location.href='{% url 'pedidos:mis_pedidos' %}'">
                         Cancelar
                     </button>
                 </div>
@@ -771,7 +786,9 @@
 
         carritoItems.innerHTML = html;
 
-        const envio = 2000;
+        // Calcular envío según tipo de entrega
+        const tipoEntrega = document.querySelector('input[name="tipo_entrega"]:checked')?.value || 'domicilio';
+        const envio = tipoEntrega === 'retiro' ? 0 : 2000;
         const total = subtotal + envio;
 
         document.getElementById('subtotal').textContent = `$${subtotal.toLocaleString()}`;
@@ -790,7 +807,12 @@
 
     function eliminarItem(id) {
         carrito = carrito.filter(item => item.id !== id);
-        document.querySelector(`.producto-mini[onclick*="${id}"]`)?.classList.remove('selected');
+        const productos = document.querySelectorAll('.producto-mini');
+        productos.forEach(prod => {
+            if (prod.getAttribute('onclick').includes(`toggleProducto(${id},`)) {
+                prod.classList.remove('selected');
+            }
+        });
         actualizarCarrito();
     }
 
@@ -799,13 +821,16 @@
             // Ir al paso 2
             document.getElementById('step1').style.display = 'none';
             document.getElementById('step2').style.display = 'block';
-            document.getElementById('btnContinuar').textContent = 'Finalizar Pedido →';
+            document.getElementById('btnContinuar').textContent = 'Finalizar Pedido 🎉';
             
             // Actualizar steps
-            document.querySelectorAll('.step')[1].classList.add('active');
-            document.querySelectorAll('.step')[0].classList.add('completed');
+            document.getElementById('stepIndicator2').classList.add('active');
+            document.getElementById('stepIndicator1').classList.add('completed');
             
             pasoActual = 2;
+            
+            // Scroll al inicio
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (pasoActual === 2) {
             // Finalizar pedido
             finalizarPedido();
@@ -817,11 +842,33 @@
         event.currentTarget.classList.add('selected');
         
         const direccionGroup = document.getElementById('direccionGroup');
+        const direccionInput = document.querySelector('input[name="direccion_entrega"]');
+        
         if (tipo === 'retiro') {
             direccionGroup.style.display = 'none';
+            direccionInput.removeAttribute('required');
         } else {
             direccionGroup.style.display = 'block';
+            direccionInput.setAttribute('required', 'required');
         }
+        
+        // Actualizar costos
+        actualizarCarrito();
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
     }
 
     function finalizarPedido() {
@@ -832,9 +879,61 @@
             return;
         }
 
-        // Simular envío
-        alert('✓ ¡Pedido creado exitosamente!\n\nNúmero de pedido: #PED' + Date.now());
-        window.location.href = "{% url 'proveedores:directorio_proveedores' %}";
+        // Validar que haya items en el carrito
+        if (carrito.length === 0) {
+            alert('⚠️ Debes agregar al menos un producto al carrito');
+            return;
+        }
+
+        // Deshabilitar botón para evitar doble envío
+        const btnFinalizar = document.getElementById('btnContinuar');
+        btnFinalizar.disabled = true;
+        btnFinalizar.textContent = 'Procesando...';
+
+        // Crear FormData con todos los datos
+        const formData = new FormData(form);
+        formData.append('carrito_data', JSON.stringify(carrito));
+
+        // Enviar el pedido
+        fetch('{% url "pedidos:crear_pedido" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else if (response.ok) {
+                return response.json();
+            } else {
+                throw new Error('Error al crear el pedido');
+            }
+        })
+        .then(data => {
+            if (data && data.error) {
+                alert('❌ ' + data.error);
+                btnFinalizar.disabled = false;
+                btnFinalizar.textContent = 'Finalizar Pedido 🎉';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ Error al procesar el pedido. Por favor intenta de nuevo.');
+            btnFinalizar.disabled = false;
+            btnFinalizar.textContent = 'Finalizar Pedido 🎉';
+        });
     }
+
+    // Establecer fecha mínima como hoy
+    document.addEventListener('DOMContentLoaded', function() {
+        const fechaInput = document.querySelector('input[name="fecha_entrega"]');
+        if (fechaInput) {
+            const today = new Date().toISOString().split('T')[0];
+            fechaInput.setAttribute('min', today);
+            fechaInput.value = today;
+        }
+    });
 </script>
 {% endblock %}

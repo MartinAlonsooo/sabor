@@ -1,0 +1,722 @@
+<!-- restaurante/templates/restaurante/admin/editar_menu.html -->
+{% extends 'base.html' %}
+
+{% block title %}Editar Menú: {{ menu.nombre }} - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .editar-menu-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .menu-stats {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+        opacity: 0.95;
+    }
+
+    .tabs-container {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .tabs-header {
+        display: flex;
+        border-bottom: 2px solid #e5e7eb;
+        background: var(--bg-secondary);
+    }
+
+    .tab-button {
+        flex: 1;
+        padding: 1.25rem 1.5rem;
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+    .tab-button:hover {
+        background: white;
+        color: var(--text-primary);
+    }
+
+    .tab-button.active {
+        background: white;
+        color: var(--accent-color);
+    }
+
+    .tab-button.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--accent-color);
+    }
+
+    .tab-content {
+        display: none;
+        padding: 2rem;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    /* Información Básica */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-label.required::after {
+        content: ' *';
+        color: #dc3545;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(0,149,255,0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-help {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-top: 0.25rem;
+    }
+
+    .date-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+    }
+
+    .checkbox-wrapper input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    /* Platos por Día */
+    .dias-accordion {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .dia-item {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .dia-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        background: var(--bg-secondary);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .dia-header:hover {
+        background: #e5e7eb;
+    }
+
+    .dia-header.active {
+        background: var(--accent-color);
+        color: white;
+    }
+
+    .dia-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .dia-nombre {
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .dia-badge {
+        background: white;
+        color: var(--accent-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .dia-header.active .dia-badge {
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+    .chevron {
+        transition: transform 0.3s;
+        font-size: 1.2rem;
+    }
+
+    .dia-header.active .chevron {
+        transform: rotate(180deg);
+    }
+
+    .dia-content {
+        display: none;
+        padding: 1.5rem;
+        background: white;
+    }
+
+    .dia-content.active {
+        display: block;
+    }
+
+    .platos-lista {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .plato-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .plato-item:hover {
+        background: #e5e7eb;
+    }
+
+    .plato-imagen-mini {
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .plato-imagen-mini img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .plato-info {
+        flex: 1;
+    }
+
+    .plato-nombre {
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .plato-precio {
+        color: var(--accent-color);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .plato-orden {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+    }
+
+    .plato-acciones {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-eliminar-plato {
+        padding: 0.5rem 1rem;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-eliminar-plato:hover {
+        background: #c82333;
+    }
+
+    .agregar-plato-form {
+        background: #f0f9ff;
+        border: 2px dashed #0ea5e9;
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+
+    .form-inline {
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .btn-agregar {
+        padding: 0.75rem 1.5rem;
+        background: var(--accent-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+    .btn-agregar:hover {
+        background: #0077cc;
+    }
+
+    .empty-platos {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    /* Botones de Acción */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-action {
+        flex: 1;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary-custom {
+        background: var(--accent-color);
+        color: white;
+    }
+
+    .btn-primary-custom:hover {
+        background: #0077cc;
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .btn-secondary-custom {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary-custom:hover {
+        background: #5a6268;
+        color: white;
+    }
+
+    .btn-guardar-info {
+        max-width: 300px;
+    }
+
+    @media (max-width: 768px) {
+        .tabs-header {
+            flex-direction: column;
+        }
+
+        .date-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-inline {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .menu-stats {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="editar-menu-container">
+        <!-- Header -->
+        <div class="page-header">
+            <h1 class="page-title">✏️ Editar Menú: {{ menu.nombre }}</h1>
+            <div class="menu-stats">
+                <div class="stat-item">
+                    <i class="fas fa-calendar"></i>
+                    <span>{{ menu.fecha_inicio|date:"d/m/Y" }} - {{ menu.fecha_fin|date:"d/m/Y" }}</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-utensils"></i>
+                    <span>{{ menu.detalles.count }} platos agregados</span>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>${{ menu.precio_total|floatformat:0 }}</span>
+                </div>
+                <div class="stat-item">
+                    {% if menu.activo %}
+                        <i class="fas fa-check-circle" style="color: #4ade80;"></i>
+                        <span>Activo</span>
+                    {% else %}
+                        <i class="fas fa-times-circle" style="color: #f87171;"></i>
+                        <span>Inactivo</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-button active" onclick="cambiarTab('info')">
+                    <i class="fas fa-info-circle"></i> Información Básica
+                </button>
+                <button class="tab-button" onclick="cambiarTab('platos')">
+                    <i class="fas fa-utensils"></i> Platos por Día
+                </button>
+            </div>
+
+            <!-- Tab 1: Información Básica -->
+            <div class="tab-content active" id="tab-info">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="nombre" class="form-label required">Nombre del Menú</label>
+                        <input 
+                            type="text" 
+                            name="nombre" 
+                            id="nombre" 
+                            class="form-control" 
+                            value="{{ menu.nombre }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea 
+                            name="descripcion" 
+                            id="descripcion" 
+                            class="form-control" 
+                            rows="4"
+                        >{{ menu.descripcion }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imagen" class="form-label">Imagen del Menú</label>
+                        {% if menu.imagen %}
+                        <div style="margin-bottom: 1rem;">
+                            <img src="{{ menu.imagen.url }}" alt="{{ menu.nombre }}" style="max-width: 300px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <p class="form-help">Imagen actual</p>
+                        </div>
+                        {% endif %}
+                        <input 
+                            type="file" 
+                            name="imagen" 
+                            id="imagen" 
+                            class="form-control" 
+                            accept="image/*"
+                        >
+                        <div class="form-help">
+                            Subir nueva imagen (opcional)
+                        </div>
+                    </div>
+
+                    <div class="date-grid">
+                        <div class="form-group">
+                            <label for="fecha_inicio" class="form-label required">Fecha de Inicio</label>
+                            <input 
+                                type="date" 
+                                name="fecha_inicio" 
+                                id="fecha_inicio" 
+                                class="form-control"
+                                value="{{ menu.fecha_inicio|date:'Y-m-d' }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fecha_fin" class="form-label required">Fecha de Fin</label>
+                            <input 
+                                type="date" 
+                                name="fecha_fin" 
+                                id="fecha_fin" 
+                                class="form-control"
+                                value="{{ menu.fecha_fin|date:'Y-m-d' }}"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="precio_total" class="form-label required">Precio Total</label>
+                        <input 
+                            type="number" 
+                            name="precio_total" 
+                            id="precio_total" 
+                            class="form-control" 
+                            value="{{ menu.precio_total }}"
+                            min="0"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-wrapper">
+                            <input 
+                                type="checkbox" 
+                                name="activo" 
+                                id="activo"
+                                {% if menu.activo %}checked{% endif %}
+                            >
+                            <span class="checkbox-label">
+                                <strong>Menú Activo</strong>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-action btn-primary-custom btn-guardar-info">
+                        <i class="fas fa-save"></i>
+                        Guardar Cambios
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tab 2: Platos por Día -->
+            <div class="tab-content" id="tab-platos">
+                <div class="dias-accordion">
+                    {% for dia in dias_con_platos %}
+                    <div class="dia-item">
+                        <div class="dia-header" onclick="toggleDia('{{ dia.value }}')">
+                            <div class="dia-info">
+                                <div class="dia-nombre">{{ dia.nombre }}</div>
+                                <span class="dia-badge">
+                                    {{ dia.platos|length }} plato(s)
+                                </span>
+                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </div>
+                        <div class="dia-content" id="dia-{{ dia.value }}">
+                            <!-- Platos Existentes -->
+                            {% if dia.platos %}
+                            <div class="platos-lista">
+                                {% for detalle in dia.platos %}
+                                <div class="plato-item">
+                                    <div class="plato-imagen-mini">
+                                        {% if detalle.plato.imagen %}
+                                            <img src="{{ detalle.plato.imagen.url }}" alt="{{ detalle.plato.nombre }}">
+                                        {% else %}
+                                            <span>🍽️</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="plato-info">
+                                        <div class="plato-nombre">{{ detalle.plato.nombre }}</div>
+                                        <div class="plato-precio">${{ detalle.plato.precio|floatformat:0 }}</div>
+                                        <div class="plato-orden">Orden: {{ detalle.orden }}</div>
+                                    </div>
+                                    <div class="plato-acciones">
+                                        <form method="post" action="{% url 'restaurante:eliminar_plato_menu' detalle.id %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-eliminar-plato" onclick="return confirm('¿Eliminar este plato del menú?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="empty-platos">
+                                <div class="empty-icon">🍽️</div>
+                                <p>No hay platos para este día</p>
+                            </div>
+                            {% endif %}
+
+                            <!-- Formulario Agregar Plato -->
+                            <div class="agregar-plato-form">
+                                <h4 style="margin-bottom: 1rem; font-weight: 700;">
+                                    <i class="fas fa-plus-circle"></i>
+                                    Agregar Plato
+                                </h4>
+                                <form method="post" action="{% url 'restaurante:agregar_plato_menu' menu.id %}" class="form-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="dia_semana" value="{{ dia.value }}">
+                                    
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label for="plato_{{ dia.value }}" class="form-label">Plato</label>
+                                        <select name="plato_id" id="plato_{{ dia.value }}" class="form-control" required>
+                                            <option value="">Seleccionar plato...</option>
+                                            {% for plato in platos_disponibles %}
+                                                <option value="{{ plato.id }}">
+                                                    {{ plato.nombre }} - ${{ plato.precio|floatformat:0 }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label for="orden_{{ dia.value }}" class="form-label">Orden</label>
+                                        <input 
+                                            type="number" 
+                                            name="orden" 
+                                            id="orden_{{ dia.value }}" 
+                                            class="form-control" 
+                                            value="1"
+                                            min="1"
+                                            placeholder="1"
+                                        >
+                                    </div>
+
+                                    <button type="submit" class="btn-agregar">
+                                        <i class="fas fa-plus"></i> Agregar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="action-buttons">
+            <a href="{% url 'restaurante:lista_menus_admin' %}" class="btn-action btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i>
+                Volver a la Lista
+            </a>
+            <a href="{% url 'clientes:ver_menus_disponibles' %}" class="btn-action btn-primary-custom" target="_blank">
+                <i class="fas fa-eye"></i>
+                Vista Previa (Cliente)
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Cambiar entre tabs
+    function cambiarTab(tabName) {
+        // Remover active de todos
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        // Activar el seleccionado
+        event.currentTarget.classList.add('active');
+        document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    // Toggle día en accordion
+    function toggleDia(dia) {
+        const header = event.currentTarget;
+        const content = document.getElementById('dia-' + dia);
+        
+        header.classList.toggle('active');
+        content.classList.toggle('active');
+    }
+</script>
+{% endblock %}

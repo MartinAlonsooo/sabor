@@ -1,0 +1,112 @@
+<!-- restaurante/templates/restaurante/admin/crear_editar_plato.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">{{ titulo }}</h4>
+                </div>
+                <div class="card-body">
+                    <!-- ✅ IMPORTANTE: enctype para subir archivos -->
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Nombre -->
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">{{ form.nombre.label }} *</label>
+                                {{ form.nombre }}
+                                {% if form.nombre.errors %}
+                                    <div class="text-danger">{{ form.nombre.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Categoría -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.categoria.label }} *</label>
+                                {{ form.categoria }}
+                                {% if form.categoria.errors %}
+                                    <div class="text-danger">{{ form.categoria.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Precio -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.precio.label }} *</label>
+                                {{ form.precio }}
+                                {% if form.precio.errors %}
+                                    <div class="text-danger">{{ form.precio.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Stock -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.stock_disponible.label }}</label>
+                                {{ form.stock_disponible }}
+                                {% if form.stock_disponible.errors %}
+                                    <div class="text-danger">{{ form.stock_disponible.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Disponible Hoy -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mt-4">
+                                    {{ form.disponible_hoy }}
+                                    <label class="form-check-label" for="{{ form.disponible_hoy.id_for_label }}">
+                                        {{ form.disponible_hoy.label }}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- ✅ IMAGEN -->
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">{{ form.imagen.label }}</label>
+                                {{ form.imagen }}
+                                {% if form.imagen.help_text %}
+                                    <div class="form-text">{{ form.imagen.help_text }}</div>
+                                {% endif %}
+                                {% if form.imagen.errors %}
+                                    <div class="text-danger">{{ form.imagen.errors }}</div>
+                                {% endif %}
+                                
+                                <!-- Preview de imagen existente -->
+                                {% if plato and plato.imagen %}
+                                <div class="mt-2">
+                                    <p class="text-muted mb-1">Imagen actual:</p>
+                                    <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}" 
+                                         style="max-width: 200px; border-radius: 8px;">
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Descripción -->
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">{{ form.descripcion.label }}</label>
+                                {{ form.descripcion }}
+                                {% if form.descripcion.errors %}
+                                    <div class="text-danger">{{ form.descripcion.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'restaurante:lista_platos_admin' %}" class="btn btn-secondary">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Plato
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

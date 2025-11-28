@@ -1,0 +1,495 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mi Carrito - Sabores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .cart-header {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .cart-header h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .cart-content {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+    }
+
+    .cart-items-section {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 120px 1fr auto;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        align-items: center;
+    }
+
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+
+    .item-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 12px;
+        object-fit: cover;
+    }
+
+    .item-info h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #1f2937;
+    }
+
+    .item-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #22c55e;
+        margin-bottom: 1rem;
+    }
+
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .qty-btn {
+        width: 36px;
+        height: 36px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        font-size: 1.2rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .qty-btn:hover {
+        border-color: #22c55e;
+        background: #f0fdf4;
+        color: #22c55e;
+    }
+
+    .qty-display {
+        font-size: 1.25rem;
+        font-weight: 600;
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .item-actions {
+        text-align: right;
+    }
+
+    .item-subtotal {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+
+    .btn-remove {
+        background: none;
+        border: none;
+        color: #ef4444;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: color 0.3s;
+    }
+
+    .btn-remove:hover {
+        color: #dc2626;
+        text-decoration: underline;
+    }
+
+    .cart-summary {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+
+    .summary-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #1f2937;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .summary-row:last-of-type {
+        border-bottom: 2px solid #22c55e;
+        margin-bottom: 1rem;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 1.5rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .summary-total .amount {
+        color: #22c55e;
+    }
+
+    .btn-checkout {
+        width: 100%;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s, box-shadow 0.3s;
+        margin-bottom: 1rem;
+    }
+
+    .btn-checkout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-continue {
+        width: 100%;
+        background: white;
+        color: #22c55e;
+        border: 2px solid #22c55e;
+        padding: 1rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-continue:hover {
+        background: #f0fdf4;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+    }
+
+    .empty-cart i {
+        font-size: 5rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+    }
+
+    .empty-cart h2 {
+        font-size: 1.5rem;
+        color: #6b7280;
+        margin-bottom: 1rem;
+    }
+
+    .btn-clear-cart {
+        background: none;
+        border: none;
+        color: #ef4444;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin-top: 1rem;
+        transition: color 0.3s;
+    }
+
+    .btn-clear-cart:hover {
+        color: #dc2626;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .cart-content {
+            grid-template-columns: 1fr;
+        }
+
+        .cart-item {
+            grid-template-columns: 80px 1fr;
+            gap: 1rem;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+        }
+
+        .item-actions {
+            grid-column: 2;
+            text-align: left;
+            margin-top: 1rem;
+        }
+
+        .cart-summary {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-container">
+    <div class="cart-header">
+        <h1><i class="fas fa-shopping-cart"></i> Mi Carrito</h1>
+        <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">
+            <span id="cart-items-count">{{ carrito_cantidad }}</span> producto(s) en tu carrito
+        </p>
+    </div>
+
+    {% if carrito %}
+    <div class="cart-content">
+        <!-- Items del Carrito -->
+        <div class="cart-items-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0; font-size: 1.25rem;">Productos</h2>
+                <button class="btn-clear-cart" onclick="vaciarCarrito()">
+                    <i class="fas fa-trash"></i> Vaciar carrito
+                </button>
+            </div>
+
+            <div id="cart-items-list">
+                {% for plato_id, item in carrito.items %}
+                <div class="cart-item" data-plato-id="{{ plato_id }}">
+                    <img src="{% if item.imagen %}{{ item.imagen }}{% else %}{% static 'img/plato-default.jpg' %}{% endif %}" 
+                         alt="{{ item.nombre }}" 
+                         class="item-image">
+                    
+                    <div class="item-info">
+                        <h3>{{ item.nombre }}</h3>
+                        <div class="item-price">${{ item.precio|floatformat:0 }}</div>
+                        
+                        <div class="quantity-controls">
+                            <button class="qty-btn" onclick="cambiarCantidad({{ plato_id }}, -1)">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <span class="qty-display" id="qty-{{ plato_id }}">{{ item.cantidad }}</span>
+                            <button class="qty-btn" onclick="cambiarCantidad({{ plato_id }}, 1)">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="item-actions">
+                        <div class="item-subtotal" id="subtotal-{{ plato_id }}">
+                            ${{ item.precio|floatformat:0 }}
+                        </div>
+                        <button class="btn-remove" onclick="eliminarItem({{ plato_id }})">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Resumen del Pedido -->
+        <div class="cart-summary">
+            <h3 class="summary-title">Resumen del Pedido</h3>
+            
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="summary-subtotal">${{ carrito_subtotal|floatformat:0 }}</span>
+            </div>
+            
+            <div class="summary-row">
+                <span>Costo de envío</span>
+                <span id="summary-envio">$2,000</span>
+            </div>
+            
+            <div class="summary-total">
+                <span>Total</span>
+                <span class="amount" id="summary-total">${{ carrito_subtotal|add:2000|floatformat:0 }}</span>
+            </div>
+
+            <form action="{% url 'pedidos:confirmar_pedido_desde_carrito' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn-checkout">
+                    <i class="fas fa-check-circle"></i> Confirmar Pedido
+                </button>
+            </form>
+
+            <a href="{% url 'pedidos:catalogo_platos' %}" class="btn-continue">
+                <i class="fas fa-arrow-left"></i> Seguir Comprando
+            </a>
+
+            <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; font-size: 0.85rem; color: #6b7280;">
+                <p style="margin: 0;"><i class="fas fa-info-circle"></i> Envío gratis en compras sobre $15,000</p>
+                <p style="margin: 0.5rem 0 0 0;"><i class="fas fa-shield-alt"></i> Compra 100% segura</p>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Carrito Vacío -->
+    <div class="empty-cart">
+        <i class="fas fa-shopping-cart"></i>
+        <h2>Tu carrito está vacío</h2>
+        <p style="color: #9ca3af; margin-bottom: 2rem;">
+            ¡Agrega algunos deliciosos platos para comenzar!
+        </p>
+        <a href="{% url 'pedidos:catalogo_platos' %}" class="btn-checkout" style="display: inline-block; width: auto; padding: 1rem 2rem; text-decoration: none;">
+            <i class="fas fa-utensils"></i> Ver Catálogo
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function cambiarCantidad(platoId, cambio) {
+    const qtyElement = document.getElementById(`qty-${platoId}`);
+    let cantidad = parseInt(qtyElement.textContent) + cambio;
+    
+    if (cantidad <= 0) {
+        eliminarItem(platoId);
+        return;
+    }
+    
+    fetch("{% url 'pedidos:actualizar_cantidad_carrito' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            plato_id: platoId,
+            cantidad: cantidad
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Actualizar cantidad
+            qtyElement.textContent = cantidad;
+            
+            // Actualizar subtotal del item
+            const precio = parseFloat(data.carrito[platoId].precio);
+            const subtotal = precio * cantidad;
+            document.getElementById(`subtotal-${platoId}`).textContent = 
+                `$${subtotal.toLocaleString('es-CL')}`;
+            
+            // Actualizar resumen
+            actualizarResumen(data);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al actualizar la cantidad');
+    });
+}
+
+function eliminarItem(platoId) {
+    if (!confirm('¿Eliminar este producto del carrito?')) {
+        return;
+    }
+    
+    fetch("{% url 'pedidos:eliminar_del_carrito' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            plato_id: platoId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Eliminar elemento del DOM
+            const itemElement = document.querySelector(`[data-plato-id="${platoId}"]`);
+            itemElement.remove();
+            
+            // Si el carrito está vacío, recargar página
+            if (data.cantidad_items === 0) {
+                location.reload();
+            } else {
+                actualizarResumen(data);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al eliminar el producto');
+    });
+}
+
+function vaciarCarrito() {
+    if (!confirm('¿Estás seguro de que deseas vaciar todo el carrito?')) {
+        return;
+    }
+    
+    window.location.href = "{% url 'pedidos:vaciar_carrito' %}";
+}
+
+function actualizarResumen(data) {
+    // Actualizar contador de items
+    document.getElementById('cart-items-count').textContent = data.cantidad_items;
+    
+    // Actualizar subtotal
+    document.getElementById('summary-subtotal').textContent = 
+        `$${data.subtotal.toLocaleString('es-CL')}`;
+    
+    // Actualizar total
+    const total = data.subtotal + 2000;
+    document.getElementById('summary-total').textContent = 
+        `$${total.toLocaleString('es-CL')}`;
+}
+</script>
+{% endblock %}

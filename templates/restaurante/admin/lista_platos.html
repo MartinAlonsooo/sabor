@@ -1,0 +1,127 @@
+<!-- restaurante/templates/restaurante/admin/lista_platos.html -->
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Platos - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>🍽️ Gestión de Platos</h2>
+            <p class="text-muted">Administra el catálogo de productos</p>
+        </div>
+        <a href="{% url 'restaurante:crear_plato' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Plato
+        </a>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total de Platos</h5>
+                    <h2 class="text-primary">{{ total_platos }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Platos Disponibles</h5>
+                    <h2 class="text-success">{{ platos_disponibles }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="busqueda" class="form-control" 
+                           placeholder="🔍 Buscar platos..." 
+                           value="{{ request.GET.busqueda }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="disponible" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="si" {% if request.GET.disponible == 'si' %}selected{% endif %}>Disponibles</option>
+                        <option value="no" {% if request.GET.disponible == 'no' %}selected{% endif %}>No Disponibles</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Platos -->
+    <div class="card">
+        <div class="card-body">
+            {% if platos %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Disponible</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plato in platos %}
+                        <tr>
+                            <td><strong>#{{ plato.id }}</strong></td>
+                            <td>{{ plato.nombre }}</td>
+                            <td>
+                                {% if plato.categoria %}
+                                    <span class="badge bg-info">{{ plato.categoria.nombre }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Sin categoría</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>${{ plato.precio|floatformat:0 }}</strong></td>
+                            <td>{{ plato.stock_disponible }}</td>
+                            <td>
+                                {% if plato.disponible_hoy %}
+                                    <span class="badge bg-success">✓ Disponible</span>
+                                {% else %}
+                                    <span class="badge bg-danger">✗ No disponible</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'restaurante:editar_plato' plato.id %}" 
+                                       class="btn btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'restaurante:eliminar_plato' plato.id %}" 
+                                       class="btn btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted">No hay platos registrados</p>
+                <a href="{% url 'restaurante:crear_plato' %}" class="btn btn-primary">
+                    Crear Primer Plato
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

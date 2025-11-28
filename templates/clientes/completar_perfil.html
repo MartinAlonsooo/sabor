@@ -1,0 +1,555 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if creando_perfil %}Completar Perfil{% else %}Actualizar Perfil{% endif %} - Sabores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+    }
+
+    .page-header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .page-header p {
+        margin: 0;
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .welcome-banner {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-left: 4px solid #22c55e;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .welcome-banner h3 {
+        margin: 0 0 0.5rem 0;
+        color: #166534;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .welcome-banner p {
+        margin: 0;
+        color: #15803d;
+        font-size: 0.95rem;
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+    }
+
+    .form-section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-label.required::after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        background: #fafafa;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-control.is-invalid {
+        border-color: #ef4444;
+        background: #fef2f2;
+    }
+
+    .form-control.is-invalid:focus {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    .invalid-feedback {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .invalid-feedback::before {
+        content: "⚠";
+    }
+
+    .form-help {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    .input-icon {
+        position: relative;
+    }
+
+    .input-icon i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        pointer-events: none;
+    }
+
+    .input-icon .form-control {
+        padding-left: 2.75rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e5e7eb;
+        margin-top: 2rem;
+    }
+
+    .btn-primary-custom {
+        flex: 1;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-primary-custom:active {
+        transform: translateY(0);
+    }
+
+    .btn-secondary-custom {
+        flex: 1;
+        background: white;
+        color: #6b7280;
+        border: 2px solid #e5e7eb;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-secondary-custom:hover {
+        background: #f9fafb;
+        border-color: #d1d5db;
+        color: #374151;
+    }
+
+    .required-note {
+        background: #fef3c7;
+        border-left: 4px solid #f59e0b;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        font-size: 0.9rem;
+        color: #92400e;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .info-box {
+        background: #eff6ff;
+        border-left: 4px solid #3b82f6;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        font-size: 0.9rem;
+        color: #1e40af;
+    }
+
+    .info-box strong {
+        color: #1e3a8a;
+    }
+
+    .user-info-display {
+        background: #f9fafb;
+        padding: 1.25rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .user-details h4 {
+        margin: 0 0 0.25rem 0;
+        color: #1f2937;
+        font-size: 1.1rem;
+    }
+
+    .user-details p {
+        margin: 0;
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .profile-container {
+            padding: 1rem;
+        }
+
+        .profile-card {
+            padding: 1.5rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .page-header {
+            padding: 1.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas {% if creando_perfil %}fa-user-plus{% else %}fa-user-edit{% endif %}"></i>
+            {% if creando_perfil %}Completar tu Perfil{% else %}Actualizar tu Perfil{% endif %}
+        </h1>
+        <p>
+            {% if creando_perfil %}
+                Completa tu información para comenzar a realizar pedidos
+            {% else %}
+                Mantén tu información actualizada
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="profile-card">
+        <!-- Información del usuario actual -->
+        <div class="user-info-display">
+            <div class="user-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+            <div class="user-details">
+                <h4>{{ request.user.get_full_name|default:request.user.username }}</h4>
+                <p><i class="fas fa-envelope"></i> {{ request.user.email }}</p>
+            </div>
+        </div>
+
+        {% if creando_perfil %}
+        <div class="welcome-banner">
+            <h3><i class="fas fa-info-circle"></i> {% if es_admin %}Perfil de Administrador{% else %}¡Bienvenido/a!{% endif %}</h3>
+            <p>
+                {% if es_admin %}
+                    Como administrador, también necesitas un perfil de cliente para realizar pedidos y gestionar tu cuenta.
+                {% else %}
+                    Completa tu perfil de cliente para poder realizar pedidos y disfrutar de todas las funcionalidades de nuestra plataforma.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+        <div class="required-note">
+            <i class="fas fa-asterisk"></i>
+            <span>Los campos marcados con <strong>*</strong> son obligatorios</span>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <!-- Sección 1: Información Personal -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-user"></i> Información Personal
+                </h2>
+
+                <div class="form-row">
+                    <!-- RUT -->
+                    <div class="form-group">
+                        <label for="{{ form.rut.id_for_label }}" class="form-label required">
+                            RUT
+                        </label>
+                        <div class="input-icon">
+                            <i class="fas fa-id-card"></i>
+                            {{ form.rut }}
+                        </div>
+                        {% if form.rut.help_text %}
+                            <small class="form-help">{{ form.rut.help_text }}</small>
+                        {% endif %}
+                        {% if form.rut.errors %}
+                            {% for error in form.rut.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="form-group">
+                        <label for="{{ form.telefono.id_for_label }}" class="form-label required">
+                            Teléfono
+                        </label>
+                        <div class="input-icon">
+                            <i class="fas fa-phone"></i>
+                            {{ form.telefono }}
+                        </div>
+                        {% if form.telefono.help_text %}
+                            <small class="form-help">{{ form.telefono.help_text }}</small>
+                        {% endif %}
+                        {% if form.telefono.errors %}
+                            {% for error in form.telefono.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 2: Dirección de Entrega -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-map-marker-alt"></i> Dirección de Entrega
+                </h2>
+
+                <div class="info-box">
+                    <strong>Importante:</strong> Asegúrate de proporcionar una dirección completa y precisa para que tus pedidos lleguen correctamente.
+                </div>
+
+                <!-- Dirección -->
+                <div class="form-group">
+                    <label for="{{ form.direccion.id_for_label }}" class="form-label required">
+                        Dirección Completa
+                    </label>
+                    <div class="input-icon">
+                        <i class="fas fa-home"></i>
+                        {{ form.direccion }}
+                    </div>
+                    {% if form.direccion.help_text %}
+                        <small class="form-help">{{ form.direccion.help_text }}</small>
+                    {% endif %}
+                    {% if form.direccion.errors %}
+                        {% for error in form.direccion.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Notas adicionales -->
+                <div class="form-group">
+                    <label for="{{ form.notas.id_for_label }}" class="form-label">
+                        Notas Adicionales (Opcional)
+                    </label>
+                    {{ form.notas }}
+                    {% if form.notas.help_text %}
+                        <small class="form-help">{{ form.notas.help_text }}</small>
+                    {% endif %}
+                    {% if form.notas.errors %}
+                        {% for error in form.notas.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Errores no de campo -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 10px; padding: 1rem; margin-bottom: 1.5rem; color: #991b1b;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Botones de acción -->
+            <div class="form-actions">
+                <a href="{% if es_admin %}{% url 'restaurante:dashboard_admin' %}{% else %}{% url 'clientes:dashboard_cliente' %}{% endif %}" class="btn-secondary-custom">
+                    <i class="fas fa-times"></i>
+                    <span>Cancelar</span>
+                </a>
+                <button type="submit" class="btn-primary-custom">
+                    <i class="fas {% if creando_perfil %}fa-check-circle{% else %}fa-save{% endif %}"></i>
+                    <span>{% if creando_perfil %}Completar Perfil{% else %}Guardar Cambios{% endif %}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Validación en el cliente
+    document.querySelector('form').addEventListener('submit', function(e) {
+        let hasErrors = false;
+        
+        // Campos requeridos
+        const requiredFields = [
+            { id: '{{ form.rut.id_for_label }}', name: 'RUT' },
+            { id: '{{ form.telefono.id_for_label }}', name: 'Teléfono' },
+            { id: '{{ form.direccion.id_for_label }}', name: 'Dirección' }
+        ];
+        
+        requiredFields.forEach(field => {
+            const input = document.getElementById(field.id);
+            if (!input.value.trim()) {
+                e.preventDefault();
+                input.classList.add('is-invalid');
+                hasErrors = true;
+            }
+        });
+        
+        if (hasErrors) {
+            // Scroll al primer error
+            const firstError = document.querySelector('.is-invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        }
+    });
+    
+    // Limpiar errores al escribir
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+
+    // Formatear RUT mientras se escribe (opcional)
+    const rutInput = document.getElementById('{{ form.rut.id_for_label }}');
+    if (rutInput) {
+        rutInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^0-9kK]/g, '');
+            if (value.length > 1) {
+                value = value.slice(0, -1) + '-' + value.slice(-1);
+            }
+            if (value.length > 10) {
+                value = value.slice(0, 10);
+            }
+            e.target.value = value;
+        });
+    }
+
+    // Formatear teléfono (opcional)
+    const telefonoInput = document.getElementById('{{ form.telefono.id_for_label }}');
+    if (telefonoInput) {
+        telefonoInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^0-9+]/g, '');
+            e.target.value = value;
+        });
+    }
+</script>
+{% endblock %}

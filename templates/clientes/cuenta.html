@@ -1,3 +1,4 @@
+<!-- clientes/templates/clientes/cuenta.html -->
 {% extends 'base.html' %}
 
 {% block title %}Mi Cuenta - Sabores{% endblock %}
@@ -9,74 +10,30 @@
         margin: 0 auto;
     }
 
-    .page-header {
-        background: var(--bg-primary);
-        padding: 2rem;
-        border-radius: 12px;
-        box-shadow: var(--shadow);
-        margin-bottom: 2rem;
-        text-align: center;
-    }
-
-    .page-title {
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 0.5rem;
-    }
-
-    .page-subtitle {
-        color: var(--text-secondary);
-        font-size: 1.1rem;
-    }
-
-    /* Saldo Principal */
-    .saldo-principal {
-        background: linear-gradient(135deg, #0095ff 0%, #0077cc 100%);
+    /* Header de Saldo */
+    .saldo-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         padding: 3rem 2rem;
         border-radius: 16px;
-        box-shadow: 0 8px 24px rgba(0,149,255,0.3);
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
         margin-bottom: 2rem;
-        text-align: center;
         color: white;
+        text-align: center;
+    }
+
+    .saldo-principal {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin: 1rem 0;
     }
 
     .saldo-label {
-        font-size: 1.2rem;
+        font-size: 1.1rem;
         opacity: 0.9;
-        margin-bottom: 1rem;
-    }
-
-    .saldo-valor {
-        font-size: 4rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-    }
-
-    .saldo-info {
-        display: flex;
-        justify-content: center;
-        gap: 3rem;
-        margin-top: 2rem;
-        flex-wrap: wrap;
-    }
-
-    .saldo-info-item {
-        text-align: center;
-    }
-
-    .saldo-info-label {
-        font-size: 0.9rem;
-        opacity: 0.8;
         margin-bottom: 0.5rem;
     }
 
-    .saldo-info-value {
-        font-size: 1.5rem;
-        font-weight: 700;
-    }
-
-    /* Stats Cards */
+    /* Stats Grid */
     .stats-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -85,260 +42,209 @@
     }
 
     .stat-card {
-        background: var(--bg-primary);
+        background: white;
         padding: 2rem;
         border-radius: 12px;
-        box-shadow: var(--shadow);
-        text-align: center;
-        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
     }
 
     .stat-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
 
     .stat-icon {
-        font-size: 3rem;
+        font-size: 2.5rem;
         margin-bottom: 1rem;
     }
 
     .stat-value {
         font-size: 2rem;
         font-weight: 700;
-        color: var(--accent-color);
+        color: var(--primary-color);
         margin-bottom: 0.5rem;
     }
 
     .stat-label {
         color: var(--text-secondary);
-        font-size: 0.95rem;
-    }
-
-    /* Progress Bar */
-    .consumo-container {
-        background: var(--bg-primary);
-        padding: 2rem;
-        border-radius: 12px;
-        box-shadow: var(--shadow);
-        margin-bottom: 2rem;
-    }
-
-    .consumo-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 1rem;
-    }
-
-    .consumo-title {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .consumo-monto {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--accent-color);
-    }
-
-    .progress-bar-container {
-        background: var(--bg-secondary);
-        height: 30px;
-        border-radius: 15px;
-        overflow: hidden;
-        margin-bottom: 1rem;
-    }
-
-    .progress-bar-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-        transition: width 0.3s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: 700;
-        font-size: 0.85rem;
-    }
-
-    .consumo-info {
-        display: flex;
-        justify-content: space-between;
-        color: var(--text-secondary);
         font-size: 0.9rem;
     }
 
-    /* Historial de Movimientos */
-    .movimientos-container {
-        background: var(--bg-primary);
+    /* Barra de Progreso */
+    .progress-section {
+        background: white;
         padding: 2rem;
         border-radius: 12px;
-        box-shadow: var(--shadow);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .progress-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+    }
+
+    .progress {
+        height: 30px;
+        border-radius: 15px;
+        background: #f3f4f6;
+    }
+
+    .progress-bar {
+        border-radius: 15px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Tablas */
+    .table-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 2rem;
     }
 
     .section-title {
         font-size: 1.5rem;
         font-weight: 700;
-        color: var(--text-primary);
         margin-bottom: 1.5rem;
+        color: var(--text-primary);
         display: flex;
         align-items: center;
         gap: 0.5rem;
     }
 
-    .table-responsive {
-        overflow-x: auto;
+    .table {
+        margin-bottom: 0;
     }
 
-    .table-custom {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .table-custom thead {
-        background: var(--bg-secondary);
-    }
-
-    .table-custom th {
-        padding: 1rem;
-        text-align: left;
+    .table thead th {
+        border-bottom: 2px solid #e5e7eb;
         font-weight: 600;
-        color: var(--text-primary);
-        border-bottom: 2px solid var(--border-color);
-    }
-
-    .table-custom td {
-        padding: 1rem;
-        border-bottom: 1px solid var(--border-color);
-        color: var(--text-primary);
-    }
-
-    .table-custom tbody tr:hover {
-        background: var(--bg-secondary);
-    }
-
-    .badge {
-        display: inline-block;
-        padding: 0.4rem 0.8rem;
-        border-radius: 12px;
+        color: var(--text-secondary);
+        text-transform: uppercase;
         font-size: 0.85rem;
+    }
+
+    .badge-estado {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
         font-weight: 600;
     }
 
-    .badge-success {
-        background: #d4edda;
-        color: #155724;
-    }
-
-    .badge-warning {
+    .badge-pendiente {
         background: #fff3cd;
         color: #856404;
     }
 
-    .badge-info {
+    .badge-confirmado {
         background: #d1ecf1;
         color: #0c5460;
     }
 
-    .badge-danger {
+    .badge-entregado {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-cancelado {
         background: #f8d7da;
         color: #721c24;
     }
 
-    .monto-positivo {
-        color: #10b981;
-        font-weight: 700;
+    .badge-recarga {
+        background: #d4edda;
+        color: #155724;
     }
 
-    .monto-negativo {
-        color: #dc3545;
-        font-weight: 700;
+    .badge-pago {
+        background: #f8d7da;
+        color: #721c24;
     }
 
-    /* Acciones */
-    .acciones-container {
+    .badge-ajuste {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    /* Botones de acción */
+    .action-buttons {
         display: flex;
         gap: 1rem;
-        justify-content: center;
+        flex-wrap: wrap;
         margin-top: 2rem;
     }
 
-    .btn-accion {
-        padding: 1rem 2rem;
+    .btn-custom {
+        padding: 0.75rem 1.5rem;
         border-radius: 8px;
-        border: none;
-        font-weight: 700;
-        font-size: 1rem;
-        cursor: pointer;
-        transition: all 0.2s;
+        font-weight: 600;
         text-decoration: none;
+        transition: all 0.3s;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
     }
 
-    .btn-primary {
-        background: var(--accent-color);
+    .btn-primary-custom {
+        background: var(--primary-color);
         color: white;
+        border: none;
     }
 
-    .btn-primary:hover {
-        background: #0077cc;
+    .btn-primary-custom:hover {
+        background: var(--primary-hover);
+        color: white;
         transform: translateY(-2px);
     }
 
-    .btn-secondary {
-        background: var(--bg-secondary);
-        color: var(--text-primary);
-        border: 1px solid var(--border-color);
+    .btn-secondary-custom {
+        background: #6c757d;
+        color: white;
+        border: none;
     }
 
-    .btn-secondary:hover {
-        background: var(--border-color);
+    .btn-secondary-custom:hover {
+        background: #5a6268;
+        color: white;
     }
 
     .empty-state {
         text-align: center;
-        padding: 3rem;
+        padding: 2rem;
         color: var(--text-secondary);
     }
 
-    .empty-state-icon {
-        font-size: 4rem;
+    .empty-icon {
+        font-size: 3rem;
         margin-bottom: 1rem;
         opacity: 0.5;
     }
 
     /* Responsive */
     @media (max-width: 768px) {
-        .saldo-valor {
+        .saldo-principal {
             font-size: 2.5rem;
         }
 
-        .saldo-info {
-            flex-direction: column;
-            gap: 1rem;
+        .stats-grid {
+            grid-template-columns: 1fr;
         }
 
-        .acciones-container {
+        .action-buttons {
             flex-direction: column;
         }
 
-        .btn-accion {
+        .btn-custom {
             width: 100%;
             justify-content: center;
-        }
-
-        .table-custom {
-            font-size: 0.85rem;
-        }
-
-        .table-custom th,
-        .table-custom td {
-            padding: 0.5rem;
         }
     }
 </style>
@@ -347,104 +253,73 @@
 {% block content %}
 <div class="container">
     <div class="cuenta-container">
-        <!-- Header -->
-        <div class="page-header">
-            <h1 class="page-title">💰 Mi Cuenta</h1>
-            <p class="page-subtitle">Gestiona tu saldo y revisa tus movimientos</p>
-        </div>
-
         <!-- Saldo Principal -->
-        <div class="saldo-principal">
-            <div class="saldo-label">Saldo Disponible</div>
-            <div class="saldo-valor">${{ saldo_disponible|floatformat:0 }}</div>
-            
-            <div class="saldo-info">
-                <div class="saldo-info-item">
-                    <div class="saldo-info-label">Consumo del Mes</div>
-                    <div class="saldo-info-value">${{ consumo_mes|floatformat:0 }}</div>
-                </div>
-                <div class="saldo-info-item">
-                    <div class="saldo-info-label">Total Pedidos</div>
-                    <div class="saldo-info-value">{{ total_pedidos }}</div>
-                </div>
-                <div class="saldo-info-item">
-                    <div class="saldo-info-label">
-                        {% if ultima_recarga %}
-                            Última Recarga
-                        {% else %}
-                            Cuenta Activa
-                        {% endif %}
-                    </div>
-                    <div class="saldo-info-value">
-                        {% if ultima_recarga %}
-                            {{ ultima_recarga|date:"d/m/Y" }}
-                        {% else %}
-                            ✓
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
+        <div class="saldo-header">
+            <div class="saldo-label">💰 Saldo Disponible</div>
+            <div class="saldo-principal">${{ saldo_disponible|floatformat:0 }}</div>
+            <p style="opacity: 0.9; margin-top: 1rem;">
+                {% if ultima_recarga %}
+                    Última recarga: {{ ultima_recarga.fecha|date:"d/m/Y H:i" }}
+                {% else %}
+                    Sin recargas aún
+                {% endif %}
+            </p>
         </div>
 
-        <!-- Stats -->
+        <!-- Estadísticas -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon">📊</div>
                 <div class="stat-value">{{ porcentaje_uso|floatformat:0 }}%</div>
-                <div class="stat-label">Uso del Presupuesto</div>
+                <div class="stat-label">Porcentaje de Uso</div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-icon">💳</div>
-                <div class="stat-value">${{ cuenta.saldo_disponible|floatformat:0 }}</div>
-                <div class="stat-label">Saldo Total</div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">📅</div>
-                <div class="stat-value">{{ total_pedidos }}</div>
-                <div class="stat-label">Pedidos Totales</div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">🎯</div>
+                <div class="stat-icon">💵</div>
                 <div class="stat-value">${{ consumo_mes|floatformat:0 }}</div>
-                <div class="stat-label">Gasto Mensual</div>
+                <div class="stat-label">Consumo este Mes</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value">{{ total_pedidos }}</div>
+                <div class="stat-label">Total de Pedidos</div>
             </div>
         </div>
 
-        <!-- Consumo Mensual -->
-        <div class="consumo-container">
-            <div class="consumo-header">
-                <h3 class="consumo-title">📈 Consumo del Mes</h3>
-                <div class="consumo-monto">${{ consumo_mes|floatformat:0 }}</div>
-            </div>
-
-            <div class="progress-bar-container">
-                <div class="progress-bar-fill" style="width: {{ porcentaje_uso }}%;">
+        <!-- Barra de Progreso del Consumo Mensual -->
+        <div class="progress-section">
+            <h3 class="progress-title">
+                <i class="fas fa-chart-line"></i>
+                Consumo Mensual (Límite: $100,000)
+            </h3>
+            <div class="progress">
+                <div class="progress-bar {% if porcentaje_uso >= 90 %}bg-danger{% elif porcentaje_uso >= 70 %}bg-warning{% else %}bg-success{% endif %}" 
+                     role="progressbar" 
+                     style="width: {{ porcentaje_uso }}%">
                     {{ porcentaje_uso|floatformat:0 }}%
                 </div>
             </div>
-
-            <div class="consumo-info">
-                <span>$0</span>
-                <span>Límite: $100.000</span>
-            </div>
+            <p class="text-muted mt-2 mb-0">
+                Has consumido ${{ consumo_mes|floatformat:0 }} de $100,000
+            </p>
         </div>
 
-        <!-- Historial de Pedidos Recientes -->
-        <div class="movimientos-container">
-            <h2 class="section-title">📝 Pedidos Recientes</h2>
+        <!-- Pedidos Recientes -->
+        <div class="table-section">
+            <h3 class="section-title">
+                <i class="fas fa-shopping-bag"></i>
+                Pedidos Recientes
+            </h3>
 
             {% if pedidos_recientes %}
             <div class="table-responsive">
-                <table class="table-custom">
+                <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Pedido #</th>
+                            <th>Pedido</th>
                             <th>Fecha</th>
-                            <th>Platos</th>
-                            <th>Monto</th>
+                            <th>Total</th>
                             <th>Estado</th>
                             <th>Acción</th>
                         </tr>
@@ -454,25 +329,15 @@
                         <tr>
                             <td><strong>#{{ pedido.id }}</strong></td>
                             <td>{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</td>
-                            <td>{{ pedido.detalles.count }} plato(s)</td>
+                            <td><strong>${{ pedido.total|floatformat:0 }}</strong></td>
                             <td>
-                                <span class="monto-negativo">-${{ pedido.total|floatformat:0 }}</span>
+                                <span class="badge-estado badge-{{ pedido.estado }}">
+                                    {{ pedido.get_estado_display }}
+                                </span>
                             </td>
                             <td>
-                                {% if pedido.estado == 'entregado' %}
-                                    <span class="badge badge-success">✓ Entregado</span>
-                                {% elif pedido.estado == 'en_camino' %}
-                                    <span class="badge badge-info">🚚 En Camino</span>
-                                {% elif pedido.estado == 'en_preparacion' %}
-                                    <span class="badge badge-warning">👨‍🍳 En Preparación</span>
-                                {% else %}
-                                    <span class="badge badge-warning">⏱️ {{ pedido.get_estado_display }}</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <a href="{% url 'pedidos:detalle_pedido' pedido.id %}" 
-                                   style="color: var(--accent-color); text-decoration: none; font-weight: 600;">
-                                    Ver Detalle →
+                                <a href="{% url 'pedidos:detalle_pedido' pedido.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> Ver
                                 </a>
                             </td>
                         </tr>
@@ -480,27 +345,85 @@
                     </tbody>
                 </table>
             </div>
+            <div class="text-center mt-3">
+                <a href="{% url 'pedidos:mis_pedidos' %}" class="btn btn-outline-primary">
+                    Ver Todos los Pedidos
+                </a>
+            </div>
             {% else %}
             <div class="empty-state">
-                <div class="empty-state-icon">📦</div>
+                <div class="empty-icon">📭</div>
                 <p>No tienes pedidos recientes</p>
-                <a href="{% url 'restaurante:catalogo_platos' %}" class="btn-accion btn-primary" style="margin-top: 1rem;">
-                    🍽️ Ver Catálogo
+                <a href="{% url 'pedidos:crear_pedido' %}" class="btn btn-primary mt-2">
+                    Hacer mi Primer Pedido
                 </a>
             </div>
             {% endif %}
         </div>
 
-        <!-- Acciones -->
-        <div class="acciones-container">
-            <a href="{% url 'clientes:dashboard_cliente' %}" class="btn-accion btn-secondary">
-                ← Volver al Dashboard
+        <!-- Historial de Transacciones -->
+        <div class="table-section">
+            <h3 class="section-title">
+                <i class="fas fa-history"></i>
+                Historial de Transacciones
+            </h3>
+
+            {% if transacciones_recientes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Monto</th>
+                            <th>Saldo Anterior</th>
+                            <th>Saldo Nuevo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaccion in transacciones_recientes %}
+                        <tr>
+                            <td>{{ transaccion.fecha|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge-estado badge-{{ transaccion.tipo }}">
+                                    {{ transaccion.get_tipo_display }}
+                                </span>
+                            </td>
+                            <td>{{ transaccion.descripcion }}</td>
+                            <td>
+                                <strong class="{% if transaccion.tipo == 'recarga' %}text-success{% else %}text-danger{% endif %}">
+                                    {% if transaccion.tipo == 'recarga' %}+{% else %}-{% endif %}${{ transaccion.monto|floatformat:0 }}
+                                </strong>
+                            </td>
+                            <td>${{ transaccion.saldo_anterior|floatformat:0 }}</td>
+                            <td><strong>${{ transaccion.saldo_nuevo|floatformat:0 }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p>No hay transacciones registradas</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="action-buttons">
+            <a href="{% url 'clientes:dashboard_cliente' %}" class="btn-custom btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i>
+                Volver al Dashboard
             </a>
-            <a href="{% url 'restaurante:catalogo_platos' %}" class="btn-accion btn-primary">
-                🍽️ Hacer un Pedido
+            <a href="{% url 'pedidos:crear_pedido' %}" class="btn-custom btn-primary-custom">
+                <i class="fas fa-plus-circle"></i>
+                Hacer Nuevo Pedido
             </a>
-            <a href="{% url 'pedidos:mis_pedidos' %}" class="btn-accion btn-secondary">
-                📋 Ver Todos los Pedidos
+            <a href="{% url 'pedidos:mis_pedidos' %}" class="btn-custom btn-primary-custom">
+                <i class="fas fa-list"></i>
+                Ver Todos los Pedidos
             </a>
         </div>
     </div>

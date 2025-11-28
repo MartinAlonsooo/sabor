@@ -1,306 +1,366 @@
+<!-- clientes/templates/clientes/detalle_menu.html -->
 {% extends 'base.html' %}
 
-{% block title %}{{ plato.nombre }} - Detalle{% endblock %}
+{% block title %}{{ menu.nombre }} - Sabores{% endblock %}
 
 {% block extra_css %}
 <style>
     .detalle-container {
-        max-width: 1200px;
-        margin: 2rem auto;
+        max-width: 1400px;
+        margin: 0 auto;
     }
 
-    .producto-detalle {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 3rem;
-        background: var(--bg-primary);
-        padding: 2rem;
+    /* Header del Menú */
+    .menu-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 2rem;
         border-radius: 16px;
-        box-shadow: var(--shadow);
-    }
-
-    .imagen-section {
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+        margin-bottom: 2rem;
+        color: white;
         position: relative;
+        overflow: hidden;
     }
 
-    .imagen-principal {
-        width: 100%;
-        height: 500px;
+    .menu-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .menu-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .menu-meta {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        opacity: 0.95;
+        font-size: 1.1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Información del Menú */
+    .info-section {
+        background: white;
+        padding: 2rem;
         border-radius: 12px;
-        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .descripcion-text {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        font-size: 1.05rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    /* Platos por Día */
+    .dias-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .dias-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .dia-card {
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .dia-card:hover {
+        background: #e5e7eb;
+        transform: translateY(-2px);
+    }
+
+    .dia-header {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .dia-nombre {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .dia-emoji {
+        font-size: 2rem;
+    }
+
+    .platos-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .plato-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .plato-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .plato-imagen-mini {
+        width: 70px;
+        height: 70px;
+        border-radius: 8px;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         display: flex;
         align-items: center;
         justify-content: center;
+        font-size: 2rem;
+        flex-shrink: 0;
+        overflow: hidden;
     }
 
-    .imagen-principal img {
+    .plato-imagen-mini img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
 
-    .imagen-placeholder {
-        font-size: 8rem;
-        color: white;
+    .plato-info {
+        flex: 1;
     }
 
-    .badge-disponible {
-        position: absolute;
-        top: 1rem;
-        right: 1rem;
-        background: #28a745;
-        color: white;
-        padding: 0.5rem 1rem;
-        border-radius: 20px;
-        font-weight: 600;
-    }
-
-    .info-section {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .breadcrumb {
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-        margin-bottom: 1rem;
-    }
-
-    .breadcrumb a {
-        color: var(--accent-color);
-        text-decoration: none;
-    }
-
-    .producto-titulo {
-        font-size: 2.5rem;
+    .plato-nombre {
         font-weight: 700;
         color: var(--text-primary);
+        margin-bottom: 0.25rem;
+        font-size: 1rem;
+    }
+
+    .plato-precio {
+        color: var(--accent-color);
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .platos-vacio {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+
+    /* Precio y Acción */
+    .precio-section {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(34,197,94,0.3);
+        margin-bottom: 2rem;
+        color: white;
+        text-align: center;
+    }
+
+    .precio-label {
+        font-size: 1.1rem;
+        opacity: 0.95;
         margin-bottom: 0.5rem;
     }
 
-    .producto-proveedor {
-        color: var(--text-secondary);
-        font-size: 1.1rem;
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .producto-proveedor a {
-        color: var(--accent-color);
-        text-decoration: none;
-        font-weight: 600;
-    }
-
-    .producto-precio {
-        font-size: 3rem;
+    .precio-total {
+        font-size: 3.5rem;
         font-weight: 700;
-        color: var(--accent-color);
-        margin-bottom: 1.5rem;
+        margin-bottom: 1rem;
     }
 
-    .producto-descripcion {
-        color: var(--text-secondary);
-        line-height: 1.8;
-        font-size: 1.05rem;
-        margin-bottom: 2rem;
+    .precio-desglose {
+        font-size: 0.95rem;
+        opacity: 0.9;
     }
 
-    .producto-specs {
-        background: var(--bg-secondary);
-        padding: 1.5rem;
-        border-radius: 12px;
-        margin-bottom: 2rem;
-    }
-
-    .spec-item {
-        display: flex;
-        justify-content: space-between;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .spec-item:last-child {
-        border-bottom: none;
-    }
-
-    .spec-label {
-        color: var(--text-secondary);
-        font-weight: 500;
-    }
-
-    .spec-value {
-        color: var(--text-primary);
-        font-weight: 600;
-    }
-
-    .cantidad-selector {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        margin-bottom: 2rem;
-    }
-
-    .cantidad-label {
-        font-weight: 600;
-        color: var(--text-primary);
-    }
-
-    .cantidad-controls {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        background: var(--bg-secondary);
-        padding: 0.5rem;
-        border-radius: 8px;
-    }
-
-    .btn-cantidad {
-        width: 40px;
-        height: 40px;
-        border: none;
-        background: var(--accent-color);
-        color: white;
-        border-radius: 6px;
-        font-size: 1.2rem;
-        cursor: pointer;
-        transition: background 0.2s;
-    }
-
-    .btn-cantidad:hover {
-        background: #0077cc;
-    }
-
-    .cantidad-input {
-        width: 60px;
-        text-align: center;
-        font-size: 1.2rem;
-        font-weight: 700;
-        border: none;
-        background: transparent;
-        color: var(--text-primary);
-    }
-
-    .acciones-compra {
+    /* Botones de Acción */
+    .action-section {
         display: flex;
         gap: 1rem;
-    }
-
-    .btn-agregar-carrito {
-        flex: 1;
-        padding: 1rem 2rem;
-        background: var(--accent-color);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-size: 1.1rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
         justify-content: center;
-        gap: 0.5rem;
     }
 
-    .btn-agregar-carrito:hover {
-        background: #0077cc;
-        transform: translateY(-2px);
+    .btn-action {
+        padding: 1.25rem 3rem;
+        border-radius: 12px;
+        border: none;
+        font-weight: 700;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .btn-tomar {
+        background: var(--accent-color);
+        color: white;
         box-shadow: 0 4px 12px rgba(0,149,255,0.3);
     }
 
-    .btn-favorito {
-        width: 60px;
-        height: 60px;
+    .btn-tomar:hover {
+        background: #0077cc;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,149,255,0.4);
+        color: white;
+    }
+
+    .btn-tomar.tomado {
+        background: #6c757d;
+        cursor: not-allowed;
+    }
+
+    .btn-tomar.tomado:hover {
+        transform: none;
+        box-shadow: 0 4px 12px rgba(108,117,125,0.3);
+    }
+
+    .btn-volver {
+        background: white;
+        color: var(--text-primary);
         border: 2px solid var(--border-color);
-        background: transparent;
-        border-radius: 12px;
-        font-size: 1.5rem;
-        cursor: pointer;
-        transition: all 0.2s;
     }
 
-    .btn-favorito:hover {
-        border-color: #ff4757;
-        background: #ff475715;
-    }
-
-    /* Productos Relacionados */
-    .relacionados-section {
-        margin-top: 4rem;
-    }
-
-    .section-title {
-        font-size: 1.8rem;
-        font-weight: 700;
-        margin-bottom: 1.5rem;
+    .btn-volver:hover {
+        background: var(--bg-secondary);
         color: var(--text-primary);
     }
 
-    .relacionados-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 1.5rem;
-    }
-
-    .producto-mini {
-        background: var(--bg-primary);
-        border-radius: 12px;
-        padding: 1rem;
-        box-shadow: var(--shadow);
-        transition: transform 0.2s;
-        cursor: pointer;
-    }
-
-    .producto-mini:hover {
-        transform: translateY(-4px);
-    }
-
-    .mini-imagen {
-        width: 100%;
-        height: 150px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* Alert de Ya Tomado */
+    .alert-tomado {
+        background: #d4edda;
+        border-left: 4px solid #28a745;
+        padding: 1.5rem;
         border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+
+    .alert-tomado h4 {
+        color: #155724;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
         display: flex;
         align-items: center;
-        justify-content: center;
-        margin-bottom: 1rem;
+        gap: 0.5rem;
     }
 
-    .mini-nombre {
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: 0.5rem;
+    .alert-tomado p {
+        color: #155724;
+        margin: 0;
     }
 
-    .mini-precio {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--accent-color);
-    }
-
+    /* Responsive */
     @media (max-width: 768px) {
-        .producto-detalle {
-            grid-template-columns: 1fr;
-            gap: 2rem;
-        }
-
-        .imagen-principal {
-            height: 350px;
-        }
-
-        .producto-titulo {
-            font-size: 1.8rem;
-        }
-
-        .producto-precio {
+        .menu-title {
             font-size: 2rem;
         }
 
-        .acciones-compra {
+        .menu-meta {
             flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .dias-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .precio-total {
+            font-size: 2.5rem;
+        }
+
+        .action-section {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            justify-content: center;
         }
     }
 </style>
@@ -309,156 +369,156 @@
 {% block content %}
 <div class="container">
     <div class="detalle-container">
-        <!-- Breadcrumb -->
-        <div class="breadcrumb">
-            <a href="{% url 'proveedores:directorio_proveedores' %}">Inicio</a> / 
-            <a href="#">Catálogo</a> / 
-            <span>{{ plato.nombre|default:"Producto" }}</span>
-        </div>
-
-        <!-- Detalle del Producto -->
-        <div class="producto-detalle">
-            <!-- Imagen -->
-            <div class="imagen-section">
-                <div class="imagen-principal">
-                    {% if plato.imagen %}
-                        <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}">
-                    {% else %}
-                        <span class="imagen-placeholder">🍽️</span>
+        <!-- Header del Menú -->
+        <div class="menu-header">
+            <div class="header-content">
+                <h1 class="menu-title">{{ menu.nombre }}</h1>
+                <div class="menu-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>{{ menu.fecha_inicio|date:"d/m/Y" }} - {{ menu.fecha_fin|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-utensils"></i>
+                        <span>{{ menu.detalles.count }} platos incluidos</span>
+                    </div>
+                    {% if menu.dias_restantes > 0 %}
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Válido por {{ menu.dias_restantes }} día{{ menu.dias_restantes|pluralize }}</span>
+                    </div>
                     {% endif %}
                 </div>
-                <span class="badge-disponible">✓ Disponible</span>
-            </div>
-
-            <!-- Información -->
-            <div class="info-section">
-                <h1 class="producto-titulo">Arroz Premium Grado 1</h1>
-                
-                <div class="producto-proveedor">
-                    <span>Por:</span>
-                    <a href="#">Distribuidora El Sol</a>
-                </div>
-
-                <div class="producto-precio">$8.990</div>
-
-                <p class="producto-descripcion">
-                    Arroz de primera calidad, grano largo y uniforme. Ideal para restaurantes y 
-                    negocios de alimentación. Producto seleccionado con los más altos estándares 
-                    de calidad. Presentación en sacos de 5kg perfectos para tu negocio.
-                </p>
-
-                <!-- Especificaciones -->
-                <div class="producto-specs">
-                    <div class="spec-item">
-                        <span class="spec-label">📦 Presentación</span>
-                        <span class="spec-value">Saco 5kg</span>
-                    </div>
-                    <div class="spec-item">
-                        <span class="spec-label">⏱️ Tiempo de preparación</span>
-                        <span class="spec-value">Entrega inmediata</span>
-                    </div>
-                    <div class="spec-item">
-                        <span class="spec-label">🏷️ Categoría</span>
-                        <span class="spec-value">Abarrotes</span>
-                    </div>
-                    <div class="spec-item">
-                        <span class="spec-label">🚚 Envío</span>
-                        <span class="spec-value">Zona Metropolitana</span>
-                    </div>
-                </div>
-
-                <!-- Selector de Cantidad -->
-                <div class="cantidad-selector">
-                    <span class="cantidad-label">Cantidad:</span>
-                    <div class="cantidad-controls">
-                        <button class="btn-cantidad" onclick="cambiarCantidad(-1)">−</button>
-                        <input type="number" class="cantidad-input" id="cantidad" value="1" min="1">
-                        <button class="btn-cantidad" onclick="cambiarCantidad(1)">+</button>
-                    </div>
-                </div>
-
-                <!-- Acciones -->
-                <div class="acciones-compra">
-                    <button class="btn-agregar-carrito" onclick="agregarAlCarrito()">
-                        <span>🛒</span>
-                        <span>Agregar al Carrito</span>
-                    </button>
-                    <button class="btn-favorito" onclick="toggleFavorito()">
-                        ♡
-                    </button>
-                </div>
             </div>
         </div>
 
-        <!-- Productos Relacionados -->
-        <div class="relacionados-section">
-            <h2 class="section-title">Productos Relacionados</h2>
-            <div class="relacionados-grid">
-                <!-- Producto 1 -->
-                <div class="producto-mini" onclick="window.location.href='#'">
-                    <div class="mini-imagen">
-                        <span style="font-size: 3rem; color: white;">🍝</span>
-                    </div>
-                    <div class="mini-nombre">Fideos Variados Pack x20</div>
-                    <div class="mini-precio">$11.900</div>
-                </div>
+        <!-- Alert si ya lo tomó -->
+        {% if ya_suscrito %}
+        <div class="alert-tomado">
+            <h4>
+                <i class="fas fa-check-circle"></i>
+                ¡Ya tomaste este menú!
+            </h4>
+            <p>Puedes revisar tu pedido en la sección "Mis Pedidos"</p>
+        </div>
+        {% endif %}
 
-                <!-- Producto 2 -->
-                <div class="producto-mini" onclick="window.location.href='#'">
-                    <div class="mini-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
-                        <span style="font-size: 3rem; color: white;">🫘</span>
-                    </div>
-                    <div class="mini-nombre">Porotos 1kg</div>
-                    <div class="mini-precio">$4.500</div>
-                </div>
+        <!-- Descripción -->
+        {% if menu.descripcion %}
+        <div class="info-section">
+            <h2 class="section-title">
+                <i class="fas fa-info-circle"></i>
+                Descripción del Menú
+            </h2>
+            <p class="descripcion-text">{{ menu.descripcion }}</p>
+        </div>
+        {% endif %}
 
-                <!-- Producto 3 -->
-                <div class="producto-mini" onclick="window.location.href='#'">
-                    <div class="mini-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                        <span style="font-size: 3rem; color: white;">🧂</span>
-                    </div>
-                    <div class="mini-nombre">Sal de Mesa 1kg</div>
-                    <div class="mini-precio">$1.990</div>
-                </div>
-
-                <!-- Producto 4 -->
-                <div class="producto-mini" onclick="window.location.href='#'">
-                    <div class="mini-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                        <span style="font-size: 3rem; color: white;">🍬</span>
-                    </div>
-                    <div class="mini-nombre">Azúcar 5kg</div>
-                    <div class="mini-precio">$6.990</div>
-                </div>
+        <!-- Estadísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🍽️</div>
+                <div class="stat-value">{{ menu.detalles.count }}</div>
+                <div class="stat-label">Platos Totales</div>
             </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value">7</div>
+                <div class="stat-label">Días Cubiertos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value">{{ menu.suscripciones.count }}</div>
+                <div class="stat-label">Personas lo Tomaron</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value">${{ menu.precio_total|floatformat:0 }}</div>
+                <div class="stat-label">Precio Total</div>
+            </div>
+        </div>
+
+        <!-- Platos por Día -->
+        <div class="dias-section">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-week"></i>
+                Platos de la Semana
+            </h2>
+
+            <div class="dias-grid">
+                {% for dia_nombre, platos in detalles_por_dia.items %}
+                <div class="dia-card">
+                    <div class="dia-header">
+                        <div class="dia-emoji">
+                            {% if dia_nombre == "Lunes" %}📆
+                            {% elif dia_nombre == "Martes" %}📅
+                            {% elif dia_nombre == "Miércoles" %}🗓️
+                            {% elif dia_nombre == "Jueves" %}📋
+                            {% elif dia_nombre == "Viernes" %}🎉
+                            {% elif dia_nombre == "Sábado" %}🌟
+                            {% else %}☀️
+                            {% endif %}
+                        </div>
+                        <div class="dia-nombre">{{ dia_nombre }}</div>
+                    </div>
+
+                    {% if platos %}
+                    <div class="platos-lista">
+                        {% for detalle in platos %}
+                        <div class="plato-item">
+                            <div class="plato-imagen-mini">
+                                {% if detalle.plato.imagen %}
+                                    <img src="{{ detalle.plato.imagen.url }}" alt="{{ detalle.plato.nombre }}">
+                                {% else %}
+                                    <span>🍽️</span>
+                                {% endif %}
+                            </div>
+                            <div class="plato-info">
+                                <div class="plato-nombre">{{ detalle.plato.nombre }}</div>
+                                <div class="plato-precio">${{ detalle.plato.precio|floatformat:0 }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="platos-vacio">
+                        Sin platos asignados
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Precio Total -->
+        <div class="precio-section">
+            <div class="precio-label">Precio Total del Menú Completo</div>
+            <div class="precio-total">${{ menu.precio_total|floatformat:0 }}</div>
+            <div class="precio-desglose">
+                Incluye todos los platos de la semana • 
+                Entrega programada para 7 días
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="action-section">
+            <a href="{% url 'clientes:ver_menus_disponibles' %}" class="btn-action btn-volver">
+                <i class="fas fa-arrow-left"></i>
+                Volver a Menús
+            </a>
+            
+            {% if ya_suscrito %}
+                <button class="btn-action btn-tomar tomado" disabled>
+                    <i class="fas fa-check"></i>
+                    Ya Tomaste Este Menú
+                </button>
+            {% else %}
+                <a href="{% url 'clientes:tomar_menu' menu.id %}" class="btn-action btn-tomar">
+                    <i class="fas fa-shopping-cart"></i>
+                    Tomar Este Menú
+                </a>
+            {% endif %}
         </div>
     </div>
 </div>
-
-<script>
-    function cambiarCantidad(delta) {
-        const input = document.getElementById('cantidad');
-        let valor = parseInt(input.value) + delta;
-        if (valor < 1) valor = 1;
-        input.value = valor;
-    }
-
-    function agregarAlCarrito() {
-        const cantidad = document.getElementById('cantidad').value;
-        alert(`✓ ${cantidad} unidad(es) agregadas al carrito`);
-        // Aquí irá la lógica real del carrito
-    }
-
-    function toggleFavorito() {
-        const btn = event.target;
-        if (btn.textContent === '♡') {
-            btn.textContent = '♥';
-            btn.style.color = '#ff4757';
-            alert('✓ Agregado a favoritos');
-        } else {
-            btn.textContent = '♡';
-            btn.style.color = '';
-            alert('Eliminado de favoritos');
-        }
-    }
-</script>
 {% endblock %}

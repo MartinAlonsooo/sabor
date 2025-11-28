@@ -2,105 +2,101 @@ from django.db import models
 from django.utils import timezone
 from django.core.validators import MinValueValidator
 
-# Importamos los modelos de las aplicaciones relacionadas:
-from clientes.models import Cliente
-from restaurante.models import Plato
-from repartidores.models import Repartidor
-
+# ✅ ELIMINAMOS TODOS LOS IMPORTS DE MODELOS
+# from clientes.models import Cliente  ← ELIMINAR
+# from restaurante.models import Plato  ← ELIMINAR
+# from repartidores.models import Repartidor  ← ELIMINAR
 
 
 class Pedido(models.Model):
-    """
-    Modelo principal para registrar un pedido de un cliente. 
-    Cubre F.5 (Realizar Pedido), F.6 (Detalle), F.10 (Historial).
-    """
-    
-    # --- CHOICES ---
     ESTADOS_CHOICES = [
-        ('pendiente', 'Pendiente de Pago'),
+        ('pendiente', 'Pendiente'),
+        ('confirmado', 'Confirmado'),
         ('en_preparacion', 'En Preparación'),
-        ('en_ruta', 'En Ruta de Entrega'),
+        ('en_ruta', 'En Ruta'),
         ('entregado', 'Entregado'),
         ('cancelado', 'Cancelado'),
     ]
     
-    ENTREGA_CHOICES = [
-        ('domicilio', 'Entrega a Domicilio'),
-        ('retiro_local', 'Retiro en Local'),
+    TIPO_ENTREGA_CHOICES = [
+        ('domicilio', 'A Domicilio'),
+        ('retiro', 'Retiro en Local'),
     ]
     
-    # --- RELACIONES ---
+    METODO_PAGO_CHOICES = [
+        ('efectivo', 'Efectivo'),
+        ('tarjeta', 'Tarjeta de Crédito'),
+        ('transferencia', 'Transferencia'),
+        ('cuenta', 'Cuenta de Cliente'),
+    ]
+    
+    # ✅ Usar string reference en lugar de import directo
     cliente = models.ForeignKey(
-        Cliente, 
+        'clientes.Cliente',  # String reference
         on_delete=models.CASCADE, 
-        related_name='pedidos_realizados',
-        verbose_name="Cliente"
+        related_name='pedidos'
     )
     
-    # F.8: CAMPO REPARTIDOR (Fusionado de la Opción A)
+    fecha_pedido = models.DateTimeField(default=timezone.now)
+    estado = models.CharField(max_length=20, choices=ESTADOS_CHOICES, default='pendiente')
+    
+    # Información de entrega
+    tipo_entrega = models.CharField(max_length=20, choices=TIPO_ENTREGA_CHOICES, default='domicilio')
+    direccion_entrega = models.CharField(max_length=255, blank=True, null=True)
+    comuna = models.CharField(max_length=100, blank=True, null=True)
+    region = models.CharField(max_length=100, blank=True, null=True)
+    fecha_entrega = models.DateField(blank=True, null=True)
+    hora_entrega = models.CharField(max_length=50, blank=True, null=True)
+    referencia = models.TextField(blank=True, null=True)
+    
+    # Pago
+    metodo_pago = models.CharField(max_length=20, choices=METODO_PAGO_CHOICES, default='efectivo')
+    observaciones = models.TextField(blank=True, null=True)
+    
+    # Costos
+    subtotal = models.DecimalField(max_digits=10, decimal_places=0, default=0)
+    costo_envio = models.DecimalField(max_digits=10, decimal_places=0, default=2000)
+    total = models.DecimalField(max_digits=10, decimal_places=0, default=0)
+    
+    # ✅ OPCIONAL: Si necesitas repartidor
     repartidor = models.ForeignKey(
-        Repartidor, # Referencia directa a la clase importada
-        on_delete=models.SET_NULL, 
-        null=True, 
+        'repartidores.Repartidor',
+        on_delete=models.SET_NULL,
+        null=True,
         blank=True,
-        verbose_name="Repartidor Asignado"
-    )
-
-    # --- CAMPOS DE GESTIÓN ---
-    fecha_pedido = models.DateTimeField(
-        default=timezone.now, 
-        verbose_name="Fecha de Creación del Pedido"
+        related_name='pedidos'
     )
     
-    fecha_entrega_programada = models.DateTimeField(
-        verbose_name="Fecha y Hora de Entrega Programada"
-    )
-    
-    total = models.DecimalField(
-        max_digits=10, 
-        decimal_places=0, 
-        default=0,
-        verbose_name="Monto Total"
-    )
-    
-    estado = models.CharField(
-        max_length=20, 
-        choices=ESTADOS_CHOICES, 
-        default='pendiente',
-        verbose_name="Estado Actual"
-    )
-    
-    tipo_entrega = models.CharField(
-        max_length=20, 
-        choices=ENTREGA_CHOICES, 
-        default='domicilio',
-        verbose_name="Tipo de Entrega"
-    )
-
     class Meta:
         verbose_name = "Pedido"
         verbose_name_plural = "Pedidos"
         ordering = ['-fecha_pedido']
-
+    
     def __str__(self):
         return f"Pedido #{self.id} - {self.cliente.user.username}"
+    
+    def calcular_total(self):
+        """Calcula el total del pedido basado en los detalles"""
+        self.subtotal = sum(detalle.subtotal for detalle in self.detalles.all())
+        if self.tipo_entrega == 'retiro':
+            self.costo_envio = 0
+        self.total = self.subtotal + self.costo_envio
+        self.save()
 
 
 class DetallePedido(models.Model):
     """
     Representa una línea de producto dentro de un pedido.
     """
-    # Vinculación al pedido principal
     pedido = models.ForeignKey(
-        Pedido, 
+        'Pedido',  # ✅ CORREGIDO: era 'pedido.Pedido', ahora es 'Pedido'
         on_delete=models.CASCADE, 
         related_name='detalles',
         verbose_name="Pedido"
     )
     
-    # Vinculación al plato (F.2)
     plato = models.ForeignKey(
-        Plato, 
+        'restaurante.Plato',  # ✅ String reference
         on_delete=models.PROTECT, 
         verbose_name="Plato Solicitado"
     )
@@ -116,15 +112,25 @@ class DetallePedido(models.Model):
         decimal_places=0,
         verbose_name="Precio al momento del pedido"
     )
+    
+    subtotal = models.DecimalField(
+        max_digits=10, 
+        decimal_places=0,
+        default=0,
+        verbose_name="Subtotal"
+    )
 
     class Meta:
         verbose_name = "Detalle de Pedido"
         verbose_name_plural = "Detalles de Pedidos"
-        # Restricción: Un plato solo puede aparecer una vez por pedido.
-        unique_together = ('pedido', 'plato') 
+        unique_together = ('pedido', 'plato')
 
     def __str__(self):
-        return f"{self.cantidad} x {self.plato.nombre} ({self.pedido.id})"
+        return f"{self.cantidad}x {self.plato.nombre} (Pedido #{self.pedido.id})"
     
-    
+    def save(self, *args, **kwargs):
+        """Calcular subtotal automáticamente"""
+        self.subtotal = self.precio_unitario * self.cantidad
+        super().save(*args, **kwargs)
 
+       

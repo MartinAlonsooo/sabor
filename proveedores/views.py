@@ -377,3 +377,4 @@ def transferir_a_proveedor(registro_id, tipo_proveedor_id, crear_usuario=False):
     except Exception as e:
         logger.error(f"Fallo grave en la transferencia de proveedor (ID {registro_id}): {e}")
         raise
+

@@ -1,639 +1,467 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Mis Pedidos - Club Almacén{% endblock %}
+{% block title %}Mis Pedidos - Sabores{% endblock %}
 
 {% block extra_css %}
 <style>
-    .pedidos-container {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
-
     .page-header {
-        margin-bottom: 2rem;
-    }
-
-    .page-title {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 0.5rem;
-    }
-
-    .page-subtitle {
-        color: var(--text-secondary);
-    }
-
-    /* Filtros */
-    .filtros-section {
-        background: var(--bg-primary);
-        padding: 1.5rem;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        padding: 2rem;
         border-radius: 12px;
         margin-bottom: 2rem;
-        box-shadow: var(--shadow);
+        box-shadow: 0 4px 6px rgba(34, 197, 94, 0.2);
     }
 
-    .filtros-grid {
+    .page-header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .stats-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 1rem;
-    }
-
-    .filtro-item {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .filtro-label {
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        color: var(--text-primary);
-        font-size: 0.9rem;
-    }
-
-    .filtro-select {
-        padding: 0.75rem;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        background: var(--bg-secondary);
-        color: var(--text-primary);
-        font-size: 0.95rem;
-        cursor: pointer;
-    }
-
-    .filtro-select:focus {
-        outline: none;
-        border-color: var(--accent-color);
-    }
-
-    /* Tabs */
-    .tabs-container {
-        display: flex;
-        gap: 0.5rem;
         margin-bottom: 2rem;
-        border-bottom: 2px solid var(--border-color);
     }
 
-    .tab {
-        padding: 1rem 2rem;
-        background: transparent;
-        border: none;
-        border-bottom: 3px solid transparent;
-        color: var(--text-secondary);
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: transform 0.3s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-icon.primary { background: #dbeafe; color: #1e40af; }
+    .stat-icon.warning { background: #fef3c7; color: #92400e; }
+    .stat-icon.success { background: #d1fae5; color: #065f46; }
+    .stat-icon.danger { background: #fee2e2; color: #991b1b; }
+    .stat-icon.info { background: #e0e7ff; color: #3730a3; }
+
+    .stat-content h3 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .stat-content p {
+        margin: 0;
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .filters-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .filter-group label {
+        display: block;
         font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
+        font-size: 0.875rem;
+        color: #374151;
+        margin-bottom: 0.5rem;
     }
 
-    .tab:hover {
-        color: var(--text-primary);
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        padding: 0.625rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 0.95rem;
     }
 
-    .tab.active {
-        color: var(--accent-color);
-        border-bottom-color: var(--accent-color);
-    }
-
-    /* Lista de Pedidos */
     .pedidos-list {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 1rem;
     }
 
     .pedido-card {
-        background: var(--bg-primary);
+        background: white;
         border-radius: 12px;
-        padding: 1.5rem;
-        box-shadow: var(--shadow);
-        transition: transform 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        overflow: hidden;
+        transition: all 0.3s;
     }
 
     .pedido-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
 
     .pedido-header {
+        padding: 1.25rem 1.5rem;
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
         display: flex;
         justify-content: space-between;
-        align-items: start;
-        margin-bottom: 1.5rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--border-color);
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
     }
 
-    .pedido-info {
-        flex: 1;
-    }
-
-    .pedido-numero {
-        font-size: 1.2rem;
+    .pedido-id {
         font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 0.3rem;
+        font-size: 1.1rem;
+        color: #1f2937;
     }
 
     .pedido-fecha {
-        color: var(--text-secondary);
+        color: #6b7280;
         font-size: 0.9rem;
     }
 
-    .pedido-estado {
-        padding: 0.5rem 1.5rem;
-        border-radius: 20px;
-        font-weight: 600;
-        font-size: 0.9rem;
+    .pedido-body {
+        padding: 1.5rem;
     }
 
-    .estado-pendiente {
-        background: #fff3cd;
-        color: #856404;
-    }
-
-    .estado-en-preparacion {
-        background: #cfe2ff;
-        color: #084298;
-    }
-
-    .estado-en-camino {
-        background: #d1ecf1;
-        color: #0c5460;
-    }
-
-    .estado-entregado {
-        background: #d4edda;
-        color: #155724;
-    }
-
-    .estado-cancelado {
-        background: #f8d7da;
-        color: #721c24;
-    }
-
-    /* Productos del Pedido */
-    .pedido-productos {
-        margin-bottom: 1.5rem;
-    }
-
-    .producto-item {
-        display: flex;
-        align-items: center;
+    .pedido-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         gap: 1rem;
-        padding: 1rem;
-        background: var(--bg-secondary);
-        border-radius: 8px;
-        margin-bottom: 0.75rem;
+        margin-bottom: 1rem;
     }
 
-    .producto-imagen {
-        width: 80px;
-        height: 80px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .producto-imagen img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 8px;
-    }
-
-    .producto-placeholder {
-        font-size: 2rem;
-        color: white;
-    }
-
-    .producto-info {
-        flex: 1;
-    }
-
-    .producto-nombre {
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: 0.25rem;
-    }
-
-    .producto-cantidad {
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-    }
-
-    .producto-precio {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--accent-color);
-    }
-
-    /* Footer del Pedido */
-    .pedido-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 1rem;
-        border-top: 1px solid var(--border-color);
-    }
-
-    .pedido-total {
+    .info-item {
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
     }
 
-    .total-label {
-        color: var(--text-secondary);
-        font-size: 0.9rem;
+    .info-label {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        text-transform: uppercase;
+        font-weight: 600;
         margin-bottom: 0.25rem;
     }
 
-    .total-monto {
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: var(--accent-color);
+    .info-value {
+        font-size: 1rem;
+        color: #1f2937;
+        font-weight: 600;
     }
 
-    .pedido-acciones {
+    .pedido-actions {
         display: flex;
         gap: 0.75rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
     }
 
-    .btn-accion {
-        padding: 0.6rem 1.5rem;
+    .btn-action {
+        padding: 0.625rem 1.25rem;
         border-radius: 8px;
-        border: none;
         font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
+        font-size: 0.9rem;
         text-decoration: none;
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
     }
 
-    .btn-ver-detalle {
-        background: var(--accent-color);
+    .btn-primary {
+        background: #22c55e;
         color: white;
     }
 
-    .btn-ver-detalle:hover {
-        background: #0077cc;
-    }
-
-    .btn-reordenar {
-        background: var(--bg-secondary);
-        color: var(--text-primary);
-        border: 1px solid var(--border-color);
-    }
-
-    .btn-reordenar:hover {
-        background: var(--border-color);
-    }
-
-    /* Timeline de Estado */
-    .timeline {
-        display: flex;
-        align-items: center;
-        margin: 1.5rem 0;
-        padding: 1rem;
-        background: var(--bg-secondary);
-        border-radius: 8px;
-    }
-
-    .timeline-step {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        position: relative;
-    }
-
-    .timeline-step:not(:last-child)::after {
-        content: '';
-        position: absolute;
-        top: 20px;
-        left: 50%;
-        width: 100%;
-        height: 2px;
-        background: var(--border-color);
-        z-index: 0;
-    }
-
-    .timeline-step.active:not(:last-child)::after {
-        background: var(--accent-color);
-    }
-
-    .timeline-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--border-color);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-        margin-bottom: 0.5rem;
-        z-index: 1;
-        position: relative;
-    }
-
-    .timeline-step.active .timeline-icon {
-        background: var(--accent-color);
+    .btn-primary:hover {
+        background: #16a34a;
         color: white;
     }
 
-    .timeline-label {
-        font-size: 0.75rem;
-        color: var(--text-secondary);
-        text-align: center;
+    .btn-outline {
+        background: white;
+        color: #6b7280;
+        border: 1px solid #d1d5db;
     }
 
-    .timeline-step.active .timeline-label {
-        color: var(--accent-color);
+    .btn-outline:hover {
+        background: #f9fafb;
+        color: #374151;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.8rem;
         font-weight: 600;
+        text-transform: uppercase;
     }
 
-    /* Estado Vacío */
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #e0e7ff; color: #3730a3; }
+    .badge-primary { background: #dbeafe; color: #1e40af; }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+
     .empty-state {
         text-align: center;
         padding: 4rem 2rem;
-        background: var(--bg-primary);
+        background: white;
         border-radius: 12px;
-        box-shadow: var(--shadow);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 
-    .empty-icon {
-        font-size: 5rem;
+    .empty-state i {
+        font-size: 4rem;
+        color: #d1d5db;
         margin-bottom: 1rem;
-        opacity: 0.5;
     }
 
-    .empty-title {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--text-primary);
+    .empty-state h3 {
+        color: #6b7280;
         margin-bottom: 0.5rem;
     }
 
-    .empty-text {
-        color: var(--text-secondary);
-        margin-bottom: 2rem;
+    .empty-state p {
+        color: #9ca3af;
+        margin-bottom: 1.5rem;
     }
 
-    /* Responsive */
     @media (max-width: 768px) {
-        .pedido-header {
-            flex-direction: column;
-            gap: 1rem;
+        .stats-grid {
+            grid-template-columns: 1fr;
         }
 
-        .pedido-footer {
-            flex-direction: column;
-            gap: 1rem;
-            align-items: stretch;
+        .filters-grid {
+            grid-template-columns: 1fr;
         }
 
-        .pedido-total {
-            align-items: flex-start;
+        .pedido-info {
+            grid-template-columns: 1fr;
         }
 
-        .pedido-acciones {
+        .pedido-actions {
             flex-direction: column;
         }
 
-        .producto-item {
-            flex-direction: column;
-            text-align: center;
-        }
-
-        .tabs-container {
-            overflow-x: auto;
-        }
-
-        .timeline {
-            overflow-x: auto;
-            padding-bottom: 1.5rem;
-        }
-
-        .timeline-step {
-            min-width: 80px;
+        .btn-action {
+            width: 100%;
+            justify-content: center;
         }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="pedidos-container">
-        <!-- Header -->
-        <div class="page-header">
-            <h1 class="page-title">📦 Mis Pedidos</h1>
-            <p class="page-subtitle">Gestiona y rastrea todos tus pedidos</p>
+<!-- Header -->
+<div class="page-header">
+    <h1><i class="fas fa-shopping-bag"></i> Mis Pedidos</h1>
+    <p>Gestiona y revisa el estado de todos tus pedidos</p>
+</div>
+
+<!-- Estadísticas -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="fas fa-receipt"></i>
         </div>
-
-        <!-- Filtros -->
-        <div class="filtros-section">
-            <div class="filtros-grid">
-                <div class="filtro-item">
-                    <label class="filtro-label">📅 Período</label>
-                    <select class="filtro-select">
-                        <option>Último mes</option>
-                        <option>Últimos 3 meses</option>
-                        <option>Últimos 6 meses</option>
-                        <option>Todo el tiempo</option>
-                    </select>
-                </div>
-                <div class="filtro-item">
-                    <label class="filtro-label">🏷️ Estado</label>
-                    <select class="filtro-select">
-                        <option value="">Todos los estados</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="en-preparacion">En Preparación</option>
-                        <option value="en-camino">En Camino</option>
-                        <option value="entregado">Entregado</option>
-                        <option value="cancelado">Cancelado</option>
-                    </select>
-                </div>
-                <div class="filtro-item">
-                    <label class="filtro-label">🔍 Buscar</label>
-                    <input type="text" class="filtro-select" placeholder="Número de pedido...">
-                </div>
-            </div>
+        <div class="stat-content">
+            <h3>{{ total_pedidos }}</h3>
+            <p>Total Pedidos</p>
         </div>
+    </div>
 
-        <!-- Tabs -->
-        <div class="tabs-container">
-            <button class="tab active" onclick="cambiarTab('todos')">Todos</button>
-            <button class="tab" onclick="cambiarTab('activos')">Activos</button>
-            <button class="tab" onclick="cambiarTab('entregados')">Entregados</button>
-            <button class="tab" onclick="cambiarTab('cancelados')">Cancelados</button>
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="fas fa-clock"></i>
         </div>
-
-        <!-- Lista de Pedidos -->
-        <div class="pedidos-list">
-            <!-- Pedido 1 - En Camino -->
-            <div class="pedido-card">
-                <div class="pedido-header">
-                    <div class="pedido-info">
-                        <div class="pedido-numero">Pedido #PED20251122001</div>
-                        <div class="pedido-fecha">📅 Realizado el 22 Nov 2025 - 14:30</div>
-                    </div>
-                    <span class="pedido-estado estado-en-camino">🚚 En Camino</span>
-                </div>
-
-                <!-- Timeline de Estado -->
-                <div class="timeline">
-                    <div class="timeline-step active">
-                        <div class="timeline-icon">✓</div>
-                        <div class="timeline-label">Confirmado</div>
-                    </div>
-                    <div class="timeline-step active">
-                        <div class="timeline-icon">✓</div>
-                        <div class="timeline-label">Preparando</div>
-                    </div>
-                    <div class="timeline-step active">
-                        <div class="timeline-icon">🚚</div>
-                        <div class="timeline-label">En Camino</div>
-                    </div>
-                    <div class="timeline-step">
-                        <div class="timeline-icon">📦</div>
-                        <div class="timeline-label">Entregado</div>
-                    </div>
-                </div>
-
-                <!-- Productos -->
-                <div class="pedido-productos">
-                    <div class="producto-item">
-                        <div class="producto-imagen">
-                            <span class="producto-placeholder">🍚</span>
-                        </div>
-                        <div class="producto-info">
-                            <div class="producto-nombre">Arroz Premium Grado 1 - 5kg</div>
-                            <div class="producto-cantidad">Cantidad: 2 unidades</div>
-                        </div>
-                        <div class="producto-precio">$17.980</div>
-                    </div>
-
-                    <div class="producto-item">
-                        <div class="producto-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
-                            <span class="producto-placeholder">🥤</span>
-                        </div>
-                        <div class="producto-info">
-                            <div class="producto-nombre">Gaseosa 2L - Pack x12</div>
-                            <div class="producto-cantidad">Cantidad: 1 pack</div>
-                        </div>
-                        <div class="producto-precio">$12.500</div>
-                    </div>
-                </div>
-
-                <!-- Footer -->
-                <div class="pedido-footer">
-                    <div class="pedido-acciones">
-                        <a href="#" class="btn-accion btn-ver-detalle">Ver Detalle</a>
-                        <button class="btn-accion btn-reordenar">🔄 Reordenar</button>
-                    </div>
-                    <div class="pedido-total">
-                        <div class="total-label">Total del pedido:</div>
-                        <div class="total-monto">$30.480</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pedido 2 - Entregado -->
-            <div class="pedido-card">
-                <div class="pedido-header">
-                    <div class="pedido-info">
-                        <div class="pedido-numero">Pedido #PED20251115002</div>
-                        <div class="pedido-fecha">📅 Realizado el 15 Nov 2025 - 10:15</div>
-                    </div>
-                    <span class="pedido-estado estado-entregado">✓ Entregado</span>
-                </div>
-
-                <!-- Productos -->
-                <div class="pedido-productos">
-                    <div class="producto-item">
-                        <div class="producto-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                            <span class="producto-placeholder">🧹</span>
-                        </div>
-                        <div class="producto-info">
-                            <div class="producto-nombre">Detergente Industrial 5L</div>
-                            <div class="producto-cantidad">Cantidad: 3 unidades</div>
-                        </div>
-                        <div class="producto-precio">$20.970</div>
-                    </div>
-                </div>
-
-                <!-- Footer -->
-                <div class="pedido-footer">
-                    <div class="pedido-acciones">
-                        <a href="#" class="btn-accion btn-ver-detalle">Ver Detalle</a>
-                        <button class="btn-accion btn-reordenar">🔄 Reordenar</button>
-                    </div>
-                    <div class="pedido-total">
-                        <div class="total-label">Total del pedido:</div>
-                        <div class="total-monto">$20.970</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pedido 3 - Pendiente -->
-            <div class="pedido-card">
-                <div class="pedido-header">
-                    <div class="pedido-info">
-                        <div class="pedido-numero">Pedido #PED20251110003</div>
-                        <div class="pedido-fecha">📅 Realizado el 10 Nov 2025 - 16:45</div>
-                    </div>
-                    <span class="pedido-estado estado-pendiente">⏳ Pendiente</span>
-                </div>
-
-                <!-- Productos -->
-                <div class="pedido-productos">
-                    <div class="producto-item">
-                        <div class="producto-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                            <span class="producto-placeholder">🥖</span>
-                        </div>
-                        <div class="producto-info">
-                            <div class="producto-nombre">Harina 0000 - 25kg</div>
-                            <div class="producto-cantidad">Cantidad: 1 saco</div>
-                        </div>
-                        <div class="producto-precio">$15.900</div>
-                    </div>
-                </div>
-
-                <!-- Footer -->
-                <div class="pedido-footer">
-                    <div class="pedido-acciones">
-                        <a href="#" class="btn-accion btn-ver-detalle">Ver Detalle</a>
-                        <button class="btn-accion btn-reordenar" style="background: #f8d7da; color: #721c24;">Cancelar Pedido</button>
-                    </div>
-                    <div class="pedido-total">
-                        <div class="total-label">Total del pedido:</div>
-                        <div class="total-monto">$15.900</div>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-content">
+            <h3>{{ pedidos_pendientes }}</h3>
+            <p>Pendientes</p>
         </div>
+    </div>
 
-        <!-- Estado Vacío (oculto por defecto) -->
-        <div class="empty-state" style="display: none;">
-            <div class="empty-icon">📭</div>
-            <h3 class="empty-title">No tienes pedidos</h3>
-            <p class="empty-text">Comienza a explorar nuestro catálogo y realiza tu primer pedido</p>
-            <a href="{% url 'pedidos:catalogo_platos' %}" class="btn-accion btn-ver-detalle">Ver Catálogo</a>
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <i class="fas fa-truck"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ pedidos_en_proceso }}</h3>
+            <p>En Proceso</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+            <h3>{{ pedidos_completados }}</h3>
+            <p>Completados</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="stat-content">
+            <h3>${{ total_gastado|floatformat:0 }}</h3>
+            <p>Total Gastado</p>
         </div>
     </div>
 </div>
 
-<script>
-    function cambiarTab(tab) {
-        // Actualizar estado activo de tabs
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        event.target.classList.add('active');
+<!-- Filtros -->
+<div class="filters-card">
+    <form method="get" class="filters-grid">
+        <div class="filter-group">
+            <label for="estado">Estado</label>
+            <select name="estado" id="estado" onchange="this.form.submit()">
+                <option value="">Todos los estados</option>
+                {% for value, label in estados_choices %}
+                    <option value="{{ value }}" {% if estado_filtro == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-        // Aquí iría la lógica de filtrado
-        console.log('Cambiado a tab:', tab);
-    }
-</script>
+        <div class="filter-group">
+            <label for="fecha_desde">Desde</label>
+            <input type="date" name="fecha_desde" id="fecha_desde" value="{{ fecha_desde }}">
+        </div>
+
+        <div class="filter-group">
+            <label for="fecha_hasta">Hasta</label>
+            <input type="date" name="fecha_hasta" id="fecha_hasta" value="{{ fecha_hasta }}">
+        </div>
+
+        <div class="filter-group">
+            <label for="q">Buscar</label>
+            <input type="text" name="q" id="q" value="{{ busqueda }}" placeholder="ID del pedido...">
+        </div>
+
+        <div class="filter-group" style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="btn-action btn-primary" style="flex: 1;">
+                <i class="fas fa-search"></i> Filtrar
+            </button>
+            <a href="{% url 'pedidos:mis_pedidos' %}" class="btn-action btn-outline" style="flex: 1;">
+                <i class="fas fa-redo"></i> Limpiar
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Lista de Pedidos -->
+<div class="pedidos-list">
+    {% if pedidos %}
+        {% for pedido in pedidos %}
+        <div class="pedido-card">
+            <div class="pedido-header">
+                <div>
+                    <span class="pedido-id">#{{ pedido.id }}</span>
+                    <span class="pedido-fecha">
+                        <i class="fas fa-calendar"></i>
+                        {{ pedido.fecha_pedido|date:"d/m/Y H:i" }}
+                    </span>
+                </div>
+                <span class="badge badge-{{ pedido.estado_color }}">
+                    {{ pedido.get_estado_display }}
+                </span>
+            </div>
+
+            <div class="pedido-body">
+                <div class="pedido-info">
+                    <div class="info-item">
+                        <span class="info-label">Total</span>
+                        <span class="info-value">${{ pedido.total|floatformat:0 }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Items</span>
+                        <span class="info-value">{{ pedido.total_items }} producto{{ pedido.total_items|pluralize }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Dirección</span>
+                        <span class="info-value">{{ cliente.direccion|truncatewords:5 }}</span>
+                    </div>
+                </div>
+
+                {% if pedido.notas %}
+                <div style="margin-top: 1rem; padding: 0.75rem; background: #f9fafb; border-radius: 8px;">
+                    <p style="margin: 0; font-size: 0.9rem; color: #6b7280;">
+                        <i class="fas fa-sticky-note"></i> {{ pedido.notas }}
+                    </p>
+                </div>
+                {% endif %}
+
+                <div class="pedido-actions">
+                    <a href="{% url 'pedidos:detalle_pedido' pedido.id %}" class="btn-action btn-primary">
+                        <i class="fas fa-eye"></i> Ver Detalle
+                    </a>
+
+                    {% if pedido.puede_cancelar %}
+                    <a href="{% url 'pedidos:cancelar_pedido' pedido.id %}" class="btn-action btn-danger">
+                        <i class="fas fa-times-circle"></i> Cancelar Pedido
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-shopping-bag"></i>
+            <h3>No tienes pedidos{% if estado_filtro or busqueda %} que coincidan con los filtros{% endif %}</h3>
+            <p>{% if estado_filtro or busqueda %}Intenta ajustar tus filtros de búsqueda{% else %}¡Haz tu primer pedido ahora!{% endif %}</p>
+            <a href="{% url 'pedidos:crear_pedido' %}" class="btn-action btn-primary">
+                <i class="fas fa-plus-circle"></i> Crear Nuevo Pedido
+            </a>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

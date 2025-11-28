@@ -1,0 +1,51 @@
+<!-- clientes/templates/clientes/recargar_saldo.html -->
+{% extends 'base.html' %}
+
+{% block title %}Recargar Saldo - {{ cliente.user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 2rem;">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">💰 Recargar Saldo</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <strong>Cliente:</strong> {{ cliente.user.get_full_name }}<br>
+                <strong>Email:</strong> {{ cliente.user.email }}<br>
+                <strong>Saldo Actual:</strong> ${{ cliente.cuenta.saldo_disponible|floatformat:0 }}
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">{{ form.monto.label }}</label>
+                    {{ form.monto }}
+                    <small class="form-text text-muted">{{ form.monto.help_text }}</small>
+                    {% if form.monto.errors %}
+                        <div class="text-danger">{{ form.monto.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">{{ form.comentario.label }}</label>
+                    {{ form.comentario }}
+                    {% if form.comentario.errors %}
+                        <div class="text-danger">{{ form.comentario.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        ✓ Recargar Saldo
+                    </button>
+                    <a href="{% url 'admin:clientes_cliente_change' cliente.id %}" class="btn btn-secondary">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

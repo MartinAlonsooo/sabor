@@ -1,0 +1,102 @@
+<!-- AGREGAR este código en tu catalogo_platos.html dentro del card de cada plato -->
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Catálogo de Platos</h1>
+    
+    <div class="row">
+        {% for plato in platos %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <img src="{% if plato.imagen %}{{ plato.imagen.url }}{% else %}{% static 'img/plato-default.jpg' %}{% endif %}" 
+                     class="card-img-top" alt="{{ plato.nombre }}">
+                
+                <div class="card-body">
+                    <h5 class="card-title">{{ plato.nombre }}</h5>
+                    <p class="card-text">{{ plato.descripcion|truncatewords:20 }}</p>
+                    <p class="text-success fw-bold fs-4">${{ plato.precio|floatformat:0 }}</p>
+                    
+                    <!-- ✅ BOTÓN AGREGAR AL CARRITO -->
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="agregarAlCarrito({{ plato.id }}, '{{ plato.nombre }}', {{ plato.precio }}, '{% if plato.imagen %}{{ plato.imagen.url }}{% endif %}')">
+                            <i class="fas fa-cart-plus"></i> Agregar al Carrito
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function agregarAlCarrito(platoId, nombre, precio, imagen) {
+    fetch("{% url 'pedidos:agregar_al_carrito' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            plato_id: platoId,
+            cantidad: 1
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Actualizar badge del carrito en navbar
+            const badge = document.getElementById('cartBadge');
+            if (badge) {
+                badge.textContent = data.cantidad_items;
+            }
+            
+            // Mostrar notificación
+            mostrarNotificacion(`✓ ${nombre} agregado al carrito`, 'success');
+        } else {
+            mostrarNotificacion('Error al agregar al carrito', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al agregar al carrito', 'error');
+    });
+}
+
+function mostrarNotificacion(mensaje, tipo) {
+    // Crear notificación toast
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${tipo === 'success' ? 'success' : 'danger'} position-fixed`;
+    toast.style.cssText = 'top: 80px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${mensaje}
+        <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto-remover después de 3 segundos
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

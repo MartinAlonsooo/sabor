@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ titulo }} - Sabores{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .page-header .breadcrumb {
+        background: none;
+        padding: 0;
+        margin: 0.5rem 0 0 0;
+    }
+
+    .page-header .breadcrumb-item {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .page-header .breadcrumb-item.active {
+        color: white;
+    }
+
+    .page-header .breadcrumb-item + .breadcrumb-item::before {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .form-section {
+        margin-bottom: 2rem;
+    }
+
+    .form-section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-label.required::after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+    }
+
+    .form-control.is-invalid, .form-select.is-invalid {
+        border-color: #ef4444;
+    }
+
+    .invalid-feedback {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    .form-help {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        display: block;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .emoji-preview {
+        font-size: 3rem;
+        text-align: center;
+        padding: 1rem;
+        background: #f9fafb;
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: #f9fafb;
+        border-radius: 8px;
+        border: 2px solid #e5e7eb;
+        transition: all 0.3s;
+    }
+
+    .form-check:has(.form-check-input:checked) {
+        background: #ecfdf5;
+        border-color: #22c55e;
+    }
+
+    .form-check-input {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    .form-check-label {
+        font-weight: 500;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e5e7eb;
+    }
+
+    .btn-primary-custom {
+        flex: 1;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        border: none;
+        padding: 0.875rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-secondary-custom {
+        flex: 1;
+        background: white;
+        color: #6b7280;
+        border: 2px solid #d1d5db;
+        padding: 0.875rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-secondary-custom:hover {
+        background: #f9fafb;
+        border-color: #9ca3af;
+        color: #374151;
+    }
+
+    .required-note {
+        background: #fef3c7;
+        border-left: 4px solid #f59e0b;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        font-size: 0.9rem;
+        color: #92400e;
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 0 1rem;
+        }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <!-- Header -->
+    <div class="page-header">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'clientes:home_cliente' %}" style="color: rgba(255,255,255,0.8);">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'restaurante:lista_categorias_admin' %}" style="color: rgba(255,255,255,0.8);">Categorías</a></li>
+                <li class="breadcrumb-item active">{{ titulo }}</li>
+            </ol>
+        </nav>
+        <h1>
+            <i class="fas {% if es_edicion %}fa-edit{% else %}fa-plus-circle{% endif %}"></i>
+            {{ titulo }}
+        </h1>
+    </div>
+
+    <!-- Formulario -->
+    <div class="form-card">
+        <div class="required-note">
+            <i class="fas fa-info-circle"></i>
+            Los campos marcados con <strong>*</strong> son obligatorios
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <!-- Sección 1: Información Básica -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-tag"></i> Información Básica
+                </h2>
+
+                <!-- Nombre -->
+                <div class="form-group">
+                    <label for="{{ form.nombre.id_for_label }}" class="form-label required">
+                        Nombre de la Categoría
+                    </label>
+                    {{ form.nombre }}
+                    {% if form.nombre.help_text %}
+                        <small class="form-help">{{ form.nombre.help_text }}</small>
+                    {% endif %}
+                    {% if form.nombre.errors %}
+                        {% for error in form.nombre.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Descripción -->
+                <div class="form-group">
+                    <label for="{{ form.descripcion.id_for_label }}" class="form-label">
+                        Descripción
+                    </label>
+                    {{ form.descripcion }}
+                    {% if form.descripcion.help_text %}
+                        <small class="form-help">{{ form.descripcion.help_text }}</small>
+                    {% endif %}
+                    {% if form.descripcion.errors %}
+                        {% for error in form.descripcion.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sección 2: Emoji -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-smile"></i> Emoji Representativo
+                </h2>
+
+                <div class="form-row">
+                    <!-- Selector de Emoji -->
+                    <div class="form-group">
+                        <label for="{{ form.emoji.id_for_label }}" class="form-label">
+                            Seleccionar Emoji
+                        </label>
+                        {{ form.emoji }}
+                        {% if form.emoji.help_text %}
+                            <small class="form-help">{{ form.emoji.help_text }}</small>
+                        {% endif %}
+                    </div>
+
+                    <!-- Emoji Personalizado -->
+                    <div class="form-group">
+                        <label for="{{ form.emoji_personalizado.id_for_label }}" class="form-label">
+                            O escribe tu emoji
+                        </label>
+                        {{ form.emoji_personalizado }}
+                        {% if form.emoji_personalizado.help_text %}
+                            <small class="form-help">{{ form.emoji_personalizado.help_text }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Vista previa del emoji -->
+                <div class="emoji-preview" id="emojiPreview">
+                    {{ form.emoji.value|default:"📦" }}
+                </div>
+            </div>
+
+            <!-- Sección 3: Configuración -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-cog"></i> Configuración
+                </h2>
+
+                <div class="form-row">
+                    <!-- Orden -->
+                    <div class="form-group">
+                        <label for="{{ form.orden.id_for_label }}" class="form-label">
+                            Orden de visualización
+                        </label>
+                        {{ form.orden }}
+                        {% if form.orden.help_text %}
+                            <small class="form-help">{{ form.orden.help_text }}</small>
+                        {% endif %}
+                        {% if form.orden.errors %}
+                            {% for error in form.orden.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Activo -->
+                    <div class="form-group">
+                        <label class="form-label">Estado</label>
+                        <div class="form-check">
+                            {{ form.activo }}
+                            <label for="{{ form.activo.id_for_label }}" class="form-check-label">
+                                Categoría Activa
+                            </label>
+                        </div>
+                        {% if form.activo.help_text %}
+                            <small class="form-help">{{ form.activo.help_text }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Errores no de campo -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Botones de acción -->
+            <div class="form-actions">
+                <a href="{% url 'restaurante:lista_categorias_admin' %}" class="btn-secondary-custom">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn-primary-custom">
+                    <i class="fas {% if es_edicion %}fa-save{% else %}fa-plus-circle{% endif %}"></i>
+                    {% if es_edicion %}Guardar Cambios{% else %}Crear Categoría{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info adicional -->
+    {% if es_edicion %}
+    <div class="mt-4 p-3" style="background: #f9fafb; border-radius: 8px; font-size: 0.9rem; color: #6b7280;">
+        <i class="fas fa-clock"></i> 
+        <strong>Creada:</strong> {{ categoria.fecha_creacion|date:"d/m/Y H:i" }} • 
+        <strong>Última actualización:</strong> {{ categoria.fecha_actualizacion|date:"d/m/Y H:i" }}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Vista previa del emoji en tiempo real
+    const emojiSelect = document.getElementById('{{ form.emoji.id_for_label }}');
+    const emojiCustom = document.getElementById('{{ form.emoji_personalizado.id_for_label }}');
+    const emojiPreview = document.getElementById('emojiPreview');
+
+    function updateEmojiPreview() {
+        const customValue = emojiCustom.value.trim();
+        const selectValue = emojiSelect.value;
+        
+        if (customValue) {
+            emojiPreview.textContent = customValue;
+        } else if (selectValue) {
+            emojiPreview.textContent = selectValue;
+        } else {
+            emojiPreview.textContent = '📦';
+        }
+    }
+
+    emojiSelect.addEventListener('change', updateEmojiPreview);
+    emojiCustom.addEventListener('input', updateEmojiPreview);
+
+    // Validación del formulario
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const nombre = document.getElementById('{{ form.nombre.id_for_label }}');
+        
+        if (!nombre.value.trim()) {
+            e.preventDefault();
+            nombre.classList.add('is-invalid');
+            nombre.focus();
+        }
+    });
+
+    // Limpiar errores al escribir
+    document.getElementById('{{ form.nombre.id_for_label }}').addEventListener('input', function() {
+        this.classList.remove('is-invalid');
+    });
+</script>
+{% endblock %}

@@ -4,6 +4,7 @@ from django.shortcuts import redirect
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 
+
 def get_user_role(user):
     """
     Retorna el rol principal del usuario según los perfiles asociados.
@@ -26,62 +27,70 @@ def get_user_role(user):
     return None
 
 
-def role_required(*allowed_roles, redirect_to=None, raise_403=False):
+def redirect_user_by_role(user):
     """
-    Decorador para restringir vistas a ciertos roles.
+    Redirige al usuario a su dashboard correspondiente según su rol.
+    Retorna el nombre de la URL con namespace para usar con redirect().
+    """
+    if not user.is_authenticated:
+        return 'clientes:login_cliente'
     
-    Ejemplos:
-        @role_required('cliente')
-        @role_required('proveedor', 'administrador')
+    rol = get_user_role(user)
     
-    Parámetros:
-        *allowed_roles: lista de roles permitidos.
-        redirect_to: nombre de URL a la que redirigir si no tiene permiso.
-                     Si es None y raise_403=True, lanza PermissionDenied.
-        raise_403: si True, lanza un 403 en vez de redirigir.
+    if rol == 'administrador':
+        return 'restaurante:dashboard_admin'
+    elif rol == 'proveedor':
+        return 'proveedores:dashboard_proveedor'  # Si tienes esta vista
+    elif rol == 'repartidor':
+        return 'repartidores:dashboard_repartidor'  # Si tienes esta vista
+    elif rol == 'cliente':
+        return 'clientes:dashboard_cliente'
+    else:
+        # Usuario sin perfil → redirigir a completar perfil o página principal
+        return 'clientes:completar_perfil'
+
+
+def role_required(*roles):
+    """
+    Decorador para requerir que el usuario tenga uno de los roles especificados.
+    
+    Uso:
+        @role_required('administrador', 'cliente')
+        def mi_vista(request):
+            ...
     """
     def decorator(view_func):
         @wraps(view_func)
-        def _wrapped_view(request, *args, **kwargs):
-            user = request.user
-
-            if not user.is_authenticated:
-                # Podrías cambiarlo a tu login principal si quieres
+        def wrapper(request, *args, **kwargs):
+            if not request.user.is_authenticated:
                 return redirect('clientes:login_cliente')
-
-            role = get_user_role(user)
-
-            if role not in allowed_roles:
-                if raise_403:
-                    raise PermissionDenied("No tienes permiso para acceder a esta vista.")
-                # Redirección por defecto si no se especifica otra
-                if redirect_to:
-                    return redirect(redirect_to)
-                # Redirigimos a un dashboard genérico o al home
-                return redirect('clientes:home_cliente')
-
+            
+            user_role = get_user_role(request.user)
+            
+            if user_role not in roles:
+                raise PermissionDenied("No tienes permiso para acceder a esta página.")
+            
             return view_func(request, *args, **kwargs)
-        return _wrapped_view
+        return wrapper
     return decorator
 
 
-def redirect_user_by_role(user):
+def staff_required(view_func):
     """
-    Devuelve la URL adecuada según el rol del usuario.
-    Úsalo después del login.
+    Decorador simple para requerir que el usuario sea staff.
+    
+    Uso:
+        @staff_required
+        def mi_vista_admin(request):
+            ...
     """
-    role = get_user_role(user)
-
-    if role == 'cliente':
-        return reverse('clientes:dashboard_cliente')
-    if role == 'proveedor':
-        return reverse('proveedores:dashboard_proveedor')
-    if role == 'repartidor':
-        # Asegúrate de tener esta URL creada (la veremos más abajo)
-        return reverse('repartidores:panel_repartidor')
-    if role == 'administrador':
-        # Panel del restaurante/admin
-        return reverse('restaurante:dashboard')
-
-    # Si no se reconoce el rol, lo mandas al home
-    return reverse('clientes:home_cliente')
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('clientes:login_cliente')
+        
+        if not request.user.is_staff:
+            raise PermissionDenied("Debes ser administrador para acceder a esta página.")
+        
+        return view_func(request, *args, **kwargs)
+    return wrapper

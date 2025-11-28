@@ -1,6 +1,7 @@
+<!-- restaurante/templates/restaurante/dashboard.html -->
 {% extends 'base.html' %}
 
-{% block title %}Dashboard - Restaurant El Comilón{% endblock %}
+{% block title %}Dashboard Admin - Sabores{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -75,23 +76,6 @@
     .stat-icon {
         font-size: 2.5rem;
         opacity: 0.8;
-    }
-
-    .stat-trend {
-        font-size: 0.85rem;
-        font-weight: 600;
-        padding: 0.3rem 0.6rem;
-        border-radius: 12px;
-    }
-
-    .trend-up {
-        background: #d4edda;
-        color: #155724;
-    }
-
-    .trend-down {
-        background: #f8d7da;
-        color: #721c24;
     }
 
     .stat-value {
@@ -235,6 +219,22 @@
         font-weight: 600;
     }
 
+    .pedido-platos {
+        background: var(--bg-primary);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .plato-detalle {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .plato-detalle:last-child {
+        border-bottom: none;
+    }
+
     .pedido-actions {
         display: flex;
         gap: 0.75rem;
@@ -261,15 +261,6 @@
 
     .btn-aceptar:hover {
         background: #20c997;
-    }
-
-    .btn-rechazar {
-        background: #dc3545;
-        color: white;
-    }
-
-    .btn-rechazar:hover {
-        background: #c82333;
     }
 
     .btn-detalle {
@@ -375,8 +366,8 @@
     <div class="dashboard-container">
         <!-- Header -->
         <div class="page-header">
-            <h1 class="page-title">🍽️ Dashboard - Restaurant El Comilón</h1>
-            <p class="page-subtitle">Panel de control y gestión de pedidos</p>
+            <h1 class="page-title">🍽️ Dashboard Administrativo</h1>
+            <p class="page-subtitle">Panel de control y gestión - Sabores</p>
         </div>
 
         <!-- Stats -->
@@ -384,37 +375,33 @@
             <div class="stat-card">
                 <div class="stat-header">
                     <span class="stat-icon">📦</span>
-                    <span class="stat-trend trend-up">↑ 12%</span>
                 </div>
-                <div class="stat-value">{{ pedidos_hoy|default:15 }}</div>
+                <div class="stat-value">{{ pedidos_hoy }}</div>
                 <div class="stat-label">Pedidos Hoy</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-header">
                     <span class="stat-icon">⏰</span>
-                    <span class="stat-trend trend-up">↑ 5%</span>
                 </div>
-                <div class="stat-value">{{ pedidos_pendientes|default:3 }}</div>
+                <div class="stat-value">{{ pedidos_pendientes }}</div>
                 <div class="stat-label">Pedidos Pendientes</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-header">
                     <span class="stat-icon">💰</span>
-                    <span class="stat-trend trend-up">↑ 18%</span>
                 </div>
-                <div class="stat-value">${{ ventas_hoy|default:"125400"|floatformat:0 }}</div>
+                <div class="stat-value">${{ ventas_hoy|floatformat:0 }}</div>
                 <div class="stat-label">Ventas Hoy</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-header">
-                    <span class="stat-icon">⭐</span>
-                    <span class="stat-trend trend-up">↑ 0.2</span>
+                    <span class="stat-icon">🍽️</span>
                 </div>
-                <div class="stat-value">{{ calificacion|default:"4.8" }}</div>
-                <div class="stat-label">Calificación Promedio</div>
+                <div class="stat-value">{{ platos_disponibles }} / {{ total_platos }}</div>
+                <div class="stat-label">Platos Disponibles</div>
             </div>
         </div>
 
@@ -422,20 +409,24 @@
         <div class="quick-actions">
             <h2 class="section-title">⚡ Acciones Rápidas</h2>
             <div class="actions-grid">
-
-                <a href="{% url 'restaurante:agregar_plato' %}" class="action-btn">
+                <a href="{% url 'restaurante:crear_plato' %}" class="action-btn">
                     <span class="action-icon">➕</span>
-                    <span class="action-label">Agregar Plato</span>
+                    <span class="action-label">Nuevo Plato</span>
+                </a>
+
+                <a href="{% url 'restaurante:lista_platos_admin' %}" class="action-btn">
+                    <span class="action-icon">⚙️</span>
+                    <span class="action-label">Gestionar Platos</span>
                 </a>
 
                 <a href="{% url 'restaurante:catalogo_platos' %}" class="action-btn">
                     <span class="action-icon">🍽️</span>
-                    <span class="action-label">Catálogo Público</span>
+                    <span class="action-label">Ver Catálogo</span>
                 </a>
 
-                <a href="{% url 'restaurante:gestion_platos' %}" class="action-btn">
-                    <span class="action-icon">⚙️</span>
-                    <span class="action-label">Gestión Platos</span>
+                <a href="{% url 'restaurante:lista_categorias_admin' %}" class="action-btn">
+                    <span class="action-icon">🏷️</span>
+                    <span class="action-label">Categorías</span>
                 </a>
             </div>
         </div>
@@ -452,7 +443,7 @@
                         <div class="pedido-card">
                             <div class="pedido-header">
                                 <span class="pedido-numero">📦 Pedido #{{ pedido.id }}</span>
-                                <span class="pedido-tiempo">⏱️ Hace {{ pedido.tiempo_transcurrido }}</span>
+                                <span class="pedido-tiempo">⏱️ {{ pedido.fecha_pedido|timesince }}</span>
                             </div>
 
                             <div class="pedido-info">
@@ -461,8 +452,8 @@
                                     <span class="info-value">{{ pedido.cliente.user.get_full_name }}</span>
                                 </div>
                                 <div class="info-item">
-                                    <span class="info-label">Platos</span>
-                                    <span class="info-value">{{ pedido.detalles.count }} item(s)</span>
+                                    <span class="info-label">Items</span>
+                                    <span class="info-value">{{ pedido.detalles.count }} producto(s)</span>
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Total</span>
@@ -474,17 +465,22 @@
                                 </div>
                             </div>
 
+                            <!-- Detalle de Platos -->
+                            <div class="pedido-platos">
+                                <strong style="color: var(--text-primary);">Productos:</strong>
+                                {% for detalle in pedido.detalles.all %}
+                                <div class="plato-detalle">
+                                    {{ detalle.cantidad }}x {{ detalle.plato.nombre }} - ${{ detalle.subtotal|floatformat:0 }}
+                                </div>
+                                {% endfor %}
+                            </div>
+
                             <div class="pedido-actions">
-                                {% for item in pedido.items.all %}
-                                <a href="{% url 'restaurante:detalle_plato' item.plato.id %}" class="btn-pedido btn-detalle">
-                                    👁️ Ver Detalle del Plato {{ item.plato.nombre }}
+                                <a href="{% url 'pedidos:detalle_pedido' pedido.id %}" class="btn-pedido btn-detalle">
+                                    👁️ Ver Detalle
                                 </a>
-                            {% endfor %}
                                 <button class="btn-pedido btn-aceptar" onclick="aceptarPedido({{ pedido.id }})">
-                                    ✓ Aceptar
-                                </button>
-                                <button class="btn-pedido btn-rechazar" onclick="rechazarPedido({{ pedido.id }})">
-                                    ✗ Rechazar
+                                    ✓ Procesar
                                 </button>
                             </div>
                         </div>
@@ -499,58 +495,30 @@
                 </div>
             </div>
 
-            <!-- Platos Populares -->
+            <!-- Platos Más Vendidos -->
             <div class="col-lg-4">
                 <div class="platos-section">
-                    <h2 class="section-title">🔥 Platos Más Vendidos</h2>
+                    <h2 class="section-title">🔥 Más Vendidos</h2>
                     
-                    <div class="plato-item">
-                        <div class="plato-imagen">🍚</div>
-                        <div class="plato-info">
-                            <div class="plato-nombre">Arroz con Pollo</div>
-                            <div class="plato-ventas">45 pedidos esta semana</div>
+                    {% if platos_populares %}
+                        {% for plato in platos_populares %}
+                        <div class="plato-item">
+                            <div class="plato-imagen">🍽️</div>
+                            <div class="plato-info">
+                                <div class="plato-nombre">{{ plato.plato__nombre }}</div>
+                                <div class="plato-ventas">{{ plato.total_vendido }} vendido(s)</div>
+                            </div>
+                            <div class="plato-precio">${{ plato.plato__precio|floatformat:0 }}</div>
                         </div>
-                        <div class="plato-precio">$8.990</div>
-                    </div>
-
-                    <div class="plato-item">
-                        <div class="plato-imagen" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">🍝</div>
-                        <div class="plato-info">
-                            <div class="plato-nombre">Pasta Carbonara</div>
-                            <div class="plato-ventas">38 pedidos esta semana</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <p>No hay datos de ventas aún</p>
                         </div>
-                        <div class="plato-precio">$12.500</div>
-                    </div>
-
-                    <div class="plato-item">
-                        <div class="plato-imagen" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">🥗</div>
-                        <div class="plato-info">
-                            <div class="plato-nombre">Ensalada César</div>
-                            <div class="plato-ventas">32 pedidos esta semana</div>
-                        </div>
-                        <div class="plato-precio">$7.990</div>
-                    </div>
-
-                    <div class="plato-item">
-                        <div class="plato-imagen" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🍕</div>
-                        <div class="plato-info">
-                            <div class="plato-nombre">Pizza Napolitana</div>
-                            <div class="plato-ventas">28 pedidos esta semana</div>
-                        </div>
-                        <div class="plato-precio">$14.990</div>
-                    </div>
-
-                    <div class="plato-item">
-                        <div class="plato-imagen" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">🍔</div>
-                        <div class="plato-info">
-                            <div class="plato-nombre">Hamburguesa Clásica</div>
-                            <div class="plato-ventas">25 pedidos esta semana</div>
-                        </div>
-                        <div class="plato-precio">$9.990</div>
-                    </div>
+                    {% endif %}
 
                     <a href="{% url 'restaurante:catalogo_platos' %}" style="display: block; text-align: center; margin-top: 1rem; color: var(--accent-color); text-decoration: none; font-weight: 600;">
-                        Ver todos los platos →
+                        Ver catálogo completo →
                     </a>
                 </div>
             </div>
@@ -560,18 +528,8 @@
 
 <script>
     function aceptarPedido(id) {
-        if (confirm('¿Aceptar este pedido?')) {
-            // Aquí iría la lógica para aceptar el pedido
-            alert(`✓ Pedido #${id} aceptado`);
-            location.reload();
-        }
-    }
-
-    function rechazarPedido(id) {
-        if (confirm('¿Rechazar este pedido? Esta acción no se puede deshacer.')) {
-            // Aquí iría la lógica para rechazar el pedido
-            alert(`✗ Pedido #${id} rechazado`);
-            location.reload();
+        if (confirm('¿Confirmar y procesar este pedido?')) {
+            window.location.href = `/pedidos/detalle/${id}/`;
         }
     }
 </script>

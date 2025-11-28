@@ -1,0 +1,373 @@
+<!-- restaurante/templates/restaurante/admin/lista_menus.html -->
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Menús Semanales - Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .menus-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-nuevo {
+        background: white;
+        color: #667eea;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-nuevo:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255,255,255,0.3);
+        color: #667eea;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+    }
+
+    .menus-grid {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .menu-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+    .menu-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .menu-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+    }
+
+    .menu-info h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .menu-dates {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .menu-status {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-activo {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-inactivo {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .badge-vigente {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .menu-body {
+        padding: 1.5rem;
+    }
+
+    .menu-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .menu-stat-item {
+        text-align: center;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+    }
+
+    .menu-stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .menu-stat-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .menu-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .btn-action {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-editar {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-editar:hover {
+        background: var(--primary-hover);
+        color: white;
+    }
+
+    .btn-eliminar {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-eliminar:hover {
+        background: #c82333;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="menus-container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title">🗓️ Gestión de Menús Semanales</h1>
+                    <p style="opacity: 0.9;">Crea y administra los menús para tus clientes</p>
+                </div>
+                <a href="{% url 'restaurante:crear_menu_admin' %}" class="btn-nuevo">
+                    <i class="fas fa-plus"></i>
+                    Crear Nuevo Menú
+                </a>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_menus }}</div>
+                <div class="stat-label">Total de Menús</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ menus_activos }}</div>
+                <div class="stat-label">Menús Activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ menus.count }}</div>
+                <div class="stat-label">En Esta Vista</div>
+            </div>
+        </div>
+
+        <!-- Lista de Menús -->
+        {% if menus %}
+        <div class="menus-grid">
+            {% for menu in menus %}
+            <div class="menu-card">
+                <div class="menu-header">
+                    <div class="menu-info">
+                        <h3>{{ menu.nombre }}</h3>
+                        <div class="menu-dates">
+                            📅 {{ menu.fecha_inicio|date:"d/m/Y" }} - {{ menu.fecha_fin|date:"d/m/Y" }}
+                        </div>
+                    </div>
+                    <div class="menu-status">
+                        {% if menu.activo %}
+                            <span class="badge badge-activo">Activo</span>
+                        {% else %}
+                            <span class="badge badge-inactivo">Inactivo</span>
+                        {% endif %}
+                        
+                        {% if menu.esta_vigente %}
+                            <span class="badge badge-vigente">Vigente</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="menu-body">
+                    {% if menu.descripcion %}
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        {{ menu.descripcion|truncatewords:20 }}
+                    </p>
+                    {% endif %}
+
+                    <div class="menu-stats">
+                        <div class="menu-stat-item">
+                            <div class="menu-stat-value">${{ menu.precio_total|floatformat:0 }}</div>
+                            <div class="menu-stat-label">Precio Total</div>
+                        </div>
+                        <div class="menu-stat-item">
+                            <div class="menu-stat-value">{{ menu.detalles.count }}</div>
+                            <div class="menu-stat-label">Platos</div>
+                        </div>
+                        <div class="menu-stat-item">
+                            <div class="menu-stat-value">{{ menu.suscripciones.count }}</div>
+                            <div class="menu-stat-label">Suscripciones</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-actions">
+                        <a href="{% url 'restaurante:editar_menu_admin' menu.id %}" class="btn-action btn-editar">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <button onclick="confirmarEliminar('{{ menu.nombre }}', {{ menu.id }})" class="btn-action btn-eliminar">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🗓️</div>
+            <h3>No hay menús creados</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                Crea tu primer menú semanal para tus clientes
+            </p>
+            <a href="{% url 'restaurante:crear_menu_admin' %}" class="btn-nuevo">
+                <i class="fas fa-plus"></i>
+                Crear Primer Menú
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Botón Volver -->
+        <div class="mt-4 text-center">
+            <a href="{% url 'restaurante:dashboard_admin' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación -->
+<div class="modal fade" id="eliminarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de eliminar el menú <strong id="menuNombre"></strong>?</p>
+                <p class="text-danger mb-0">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Esta acción no se puede deshacer.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="eliminarForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function confirmarEliminar(nombre, menuId) {
+        document.getElementById('menuNombre').textContent = nombre;
+        const form = document.getElementById('eliminarForm');
+        form.action = `/restaurante/admin/menus/eliminar/${menuId}/`;
+        const modal = new bootstrap.Modal(document.getElementById('eliminarModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}
